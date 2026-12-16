@@ -1,0 +1,86 @@
+const { prepararCheckout, consultarEntrega } = require("../public/regras.js");
+
+function exigir(condicao, mensagem) {
+  if (!condicao) throw new Error(mensagem);
+}
+
+function validarDados(dados) {
+  for (const id of ["razao-social", "cnpj", "endereco", "email", "whatsapp"]) {
+    exigir(dados.empresa[id]?.trim(), "Preencha o campo da empresa " + id);
+  }
+  exigir(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.empresa.email), "Confira o e-mail de atendimento.");
+  exigir(/^55\d{10,11}$/.test(dados.empresa.whatsapp.replace(/\D/g, "")), "Inclua o código 55 e o DDD no WhatsApp.");
+  for (const politica of ["entrega", "trocas", "privacidade"]) {
+    exigir(dados.politicas[politica]?.trim(), "Preencha a política de " + politica);
+  }
+  for (const item of dados.avaliacoes) {
+    exigir(item.nome?.trim() && item.texto?.trim(), "Informe nome e texto da avaliação.");
+    exigir(Number.isInteger(item.nota) && item.nota >= 1 && item.nota <= 5, "Use notas de 1 a 5.");
+    if (item.foto) {
+      exigir(/^imagens\/[a-z0-9_-]+\.(?:webp|jpe?g|png)$/i.test(item.foto), "Use uma imagem local na avaliação.");
+    }
+  }
+}
+
+function validarFretes(faixas) {
+  exigir(Array.isArray(faixas) && faixas.length, "Inclua pelo menos uma faixa de CEP atendida.");
+  let fimAnterior = "";
+  for (const faixa of faixas) {
+    const { inicio, fim, centavos, minimo, maximo } = faixa;
+    exigir(typeof inicio === "string" && typeof fim === "string" &&
+      /^\d{8}$/.test(inicio) && /^\d{8}$/.test(fim), "Digite os CEPs com oito dígitos, entre aspas.");
+    exigir(inicio <= fim && inicio > fimAnterior, "Ordene as faixas de CEP e evite sobreposição.");
+    exigir(Number.isSafeInteger(centavos) && centavos >= 0 && centavos < 100000000,
+      "Confira o valor do frete em centavos.");
+    exigir(Number.isInteger(minimo) && Number.isInteger(maximo) && minimo >= 1 && maximo >= minimo,
+      "Confira os prazos em dias úteis.");
+    fimAnterior = fim;
+  }
+}
+
+function validarCheckouts(dados) {
+  exigir(["bravopay", "carrinho"].includes(dados.ofertaEstrela), "Escolha onde exibir a estrela.");
+  exigir(dados.origemCheckout && new URL(dados.origemCheckout).origin === dados.origemCheckout,
+    "Informe a origem HTTPS do seu checkout oficial, sem barra no final.");
+  const destinos = new Set();
+  const entrega = consultarEntrega(dados.entregas[0].inicio, dados.entregas);
+  const opcoes = dados.ofertaEstrela === "bravopay" ? [false] : [false, true];
+  for (const bolas of [false, true]) {
+    for (const estrela of opcoes) {
+      const { destino } = prepararCheckout({ bolas, estrela }, entrega, dados);
+      exigir(!destinos.has(destino), "Cada combinação deve abrir a oferta correspondente no checkout.");
+      destinos.add(destino);
+    }
+  }
+}
+
+function configurar(dados, previa, ambiente) {
+  const producao = ambiente.VERCEL_ENV === "production";
+  const vender = producao && ambiente.CHECKOUT_VALIDADO === "sim";
+  if (vender) {
+    const config = { ...dados, modo: "venda", amostras: false, freteExemplo: false };
+    validarDados(config);
+    validarFretes(config.entregas);
+    validarCheckouts(config);
+    return config;
+  }
+
+  // As avaliações fictícias ficam restritas à demonstração local ou privada.
+  const config = structuredClone(previa);
+  config.empresa = dados.empresa;
+  for (const nome of Object.keys(config.politicas)) {
+    if (dados.politicas[nome]?.trim()) config.politicas[nome] = dados.politicas[nome];
+  }
+  if (dados.entregas.length) {
+    validarFretes(dados.entregas);
+    config.entregas = dados.entregas;
+    config.freteExemplo = false;
+  }
+  if (producao) {
+    config.amostras = false;
+    config.avaliacoes = [];
+  }
+  return config;
+}
+
+module.exports = { configurar, validarFretes };

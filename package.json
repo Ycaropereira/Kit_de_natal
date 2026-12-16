@@ -1,0 +1,13 @@
+{
+  "name": "kit-de-natal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Página de venda do kit de Natal de 1,50 m",
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "test": "node --test testes/*.test.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

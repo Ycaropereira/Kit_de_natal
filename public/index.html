@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Kit de Natal por R$ 149,00 com árvore de 1,50 m, guirlanda e pisca-pisca. Consulte o frete e o prazo pelo CEP.">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Kit de Natal completo por R$ 149">
+  <meta property="og:description" content="Árvore de 1,50 m, guirlanda e pisca-pisca para decorar a casa.">
+  <meta name="theme-color" content="#213c32">
+  <title>Kit de Natal completo por R$ 149</title>
+  <link rel="icon" type="image/webp" href="imagens/guirlanda.webp">
+  <link rel="stylesheet" href="loja.css">
+  <script defer src="configuracao.js"></script>
+  <script defer src="regras.js"></script>
+  <script defer src="loja.js"></script>
+</head>
+<body>
+  <div class="preview" id="aviso-previa">Prévia da loja · Checkout demonstrativo</div>
+  <header class="header">
+    <div class="nav shell">
+      <span class="brand"><b aria-hidden="true">✦</b> Kit de Natal</span>
+      <a href="#duvidas">Dúvidas sobre a compra</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero shell" aria-labelledby="titulo">
+      <div class="hero-visual">
+        <img class="tree-art" src="imagens/arvore.webp" alt="Árvore de Natal verde com luzes quentes na arte da campanha" width="395" height="1158" fetchpriority="high">
+        <img class="wreath-art" src="imagens/guirlanda.webp" alt="Guirlanda natalina com laço vermelho na arte da campanha" width="543" height="434">
+        <p class="art-note">Imagem ilustrativa da campanha</p>
+      </div>
+      <div class="hero-copy">
+        <p class="eyebrow">Árvore de 1,50 m</p>
+        <h1 id="titulo">Kit de Natal completo</h1>
+        <p class="description">Árvore de Natal, guirlanda e pisca-pisca para decorar a casa.</p>
+        <p class="price">R$ 149,00</p>
+        <button class="primary" type="button" data-buy>Comprar kit por R$ 149</button>
+        <button id="consultar-frete" class="link-frete" type="button">Consultar frete e prazo</button>
+      </div>
+    </section>
+    <noscript><p class="shell">Ative o JavaScript no navegador para calcular o frete e abrir o carrinho.</p></noscript>
+
+    <section class="section shell" aria-labelledby="itens">
+      <h2 id="itens">O que vem no kit</h2>
+      <div class="grid">
+        <article class="item">
+          <img src="imagens/arvore.webp" alt="" width="85" height="76" loading="lazy">
+          <div><h3>Árvore de Natal</h3><p>1,50 m de altura</p></div>
+        </article>
+        <article class="item">
+          <img src="imagens/guirlanda.webp" alt="" width="85" height="76" loading="lazy">
+          <div><h3>Guirlanda</h3><p>1 unidade</p></div>
+        </article>
+        <article class="item">
+          <img src="imagens/luzes.webp" alt="" width="85" height="76" loading="lazy">
+          <div><h3>Pisca-pisca</h3><p>1 unidade</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section shell" aria-labelledby="avaliacoes" id="secao-avaliacoes" hidden>
+      <h2 id="avaliacoes">Avaliações de clientes</h2>
+      <p id="aviso-avaliacoes" class="section-note" hidden>Exemplos de layout com nomes, fotos e comentários ilustrativos.</p>
+      <div class="grid reviews" id="comentarios"></div>
+    </section>
+
+    <section class="section faq shell" id="duvidas" aria-labelledby="titulo-duvidas">
+      <h2 id="titulo-duvidas">Dúvidas frequentes</h2>
+      <details>
+        <summary>As bolas e a estrela vêm no kit?</summary>
+        <p>São opcionais. Você pode incluir as bolas vermelhas e douradas por R$ 39,90 e adicionar a estrela por R$ 29,90. Com a estrela, o frete do pedido inteiro é grátis.</p>
+      </details>
+      <details>
+        <summary>Como consulto o frete e o prazo?</summary>
+        <p>Informe seu CEP em “Consultar frete e prazo” ou no carrinho. O prazo também aparece quando o frete é grátis.</p>
+      </details>
+      <details>
+        <summary>Como falo com a loja sobre meu pedido?</summary>
+        <p>Use o e-mail ou o WhatsApp na seção de <a href="#atendimento">atendimento</a>. Tenha em mãos o número do pedido.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell footer-grid">
+      <section aria-labelledby="dados">
+        <h2 id="dados">Identificação da loja</h2>
+        <dl>
+          <div><dt>Razão social</dt><dd id="razao-social">A preencher</dd></div>
+          <div><dt>CNPJ</dt><dd id="cnpj">A preencher</dd></div>
+          <div><dt>Endereço</dt><dd id="endereco">A preencher</dd></div>
+        </dl>
+      </section>
+      <section aria-labelledby="atendimento">
+        <h2 id="atendimento">Atendimento e políticas</h2>
+        <dl>
+          <div><dt>E-mail</dt><dd id="email">A preencher</dd></div>
+          <div><dt>WhatsApp</dt><dd id="whatsapp">A preencher</dd></div>
+        </dl>
+        <nav class="politicas" aria-label="Políticas da loja">
+          <a href="#entrega" data-policy="entrega">Entrega</a>
+          <a href="#trocas" data-policy="trocas">Trocas e devoluções</a>
+          <a href="#privacidade" data-policy="privacidade">Privacidade</a>
+        </nav>
+      </section>
+    </div>
+  </footer>
+
+  <div class="mobile-buy">
+    <button class="primary" type="button" data-buy>Comprar kit por R$ 149</button>
+  </div>
+
+  <dialog id="pedido" aria-labelledby="titulo-pedido">
+    <div class="dialog-top">
+      <h2 id="titulo-pedido" tabindex="-1"></h2>
+      <button class="close" type="button" aria-label="Fechar janela" data-close>×</button>
+    </div>
+
+    <div id="oferta-bolas" hidden>
+      <div class="line order-product">
+        <strong>Kit de Natal completo</strong><span>R$ 149,00</span>
+      </div>
+      <div class="offer">
+        <div class="offer-copy">
+          <strong>Bolas vermelhas e douradas</strong>
+          <small>Complete a decoração da sua árvore.</small>
+        </div>
+        <strong class="valor">+ R$ 39,90</strong>
+      </div>
+      <button class="primary" type="button" id="com-bolas">Adicionar bolas e ir ao carrinho</button>
+      <button class="secondary" type="button" id="sem-bolas">Ir ao carrinho sem as bolas</button>
+    </div>
+
+    <div id="carrinho" hidden>
+      <div id="itens-carrinho" class="cart-items">
+        <div class="line"><strong>Kit de Natal completo</strong><span>R$ 149,00</span></div>
+        <div class="line" id="linha-bolas" hidden><span>Bolas vermelhas e douradas</span><span>R$ 39,90</span></div>
+        <label id="oferta-estrela" class="offer estrela">
+          <input id="estrela" type="checkbox" autocomplete="off">
+          <span>Adicione a estrela dourada por <strong class="valor">R$ 29,90</strong> e <strong>ganhe frete grátis no pedido.</strong></span>
+        </label>
+      </div>
+      <form id="form-frete" novalidate>
+        <label for="cep">CEP de entrega</label>
+        <div class="cep-row">
+          <input id="cep" name="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" aria-describedby="dica-cep erro-cep" required>
+          <button id="calcular" class="secondary" type="submit">Calcular</button>
+        </div>
+        <p id="dica-cep" class="dica">
+          Frete e prazo de exemplo. <button type="button" id="cep-exemplo">Usar CEP 01001-000</button>
+        </p>
+        <p id="erro-cep" class="erro" role="alert" hidden></p>
+      </form>
+      <div class="resumo" aria-live="polite" aria-atomic="true">
+        <div class="line shipping" id="frete-linha">
+          <span>Frete</span><strong id="frete">A calcular pelo CEP</strong>
+        </div>
+        <p class="prazo" id="prazo" hidden></p>
+        <div class="line total" id="valor-pedido">
+          <span id="rotulo-valor">Subtotal dos produtos</span>
+          <output id="subtotal">R$ 149,00</output>
+        </div>
+      </div>
+      <div id="acoes-carrinho">
+        <button class="primary" type="button" id="continuar">Continuar para pagamento</button>
+        <button class="secondary" type="button" id="rever-bolas">Voltar à oferta das bolas</button>
+      </div>
+      <button class="primary" type="button" id="voltar-loja" hidden>Voltar à loja</button>
+    </div>
+
+    <div id="checkout" hidden>
+      <p class="dica" id="aviso-checkout">Checkout demonstrativo · Nenhuma cobrança será feita.</p>
+      <div id="linhas-checkout" class="cart-items"></div>
+      <p class="prazo" id="entrega-checkout"></p>
+      <div class="line total"><strong>Total</strong><output id="total-checkout"></output></div>
+      <button class="primary" type="button" id="finalizar">Concluir simulação</button>
+      <button class="secondary" type="button" id="rever-carrinho">Rever carrinho</button>
+    </div>
+
+    <div id="conclusao" hidden>
+      <p id="resultado" role="status"></p>
+      <button class="primary" type="button" data-close>Voltar à loja</button>
+    </div>
+    <div id="politica" hidden>
+      <p id="texto-politica"></p>
+      <button class="secondary" type="button" data-close>Fechar</button>
+    </div>
+  </dialog>
+</body>
+</html>

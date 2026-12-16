@@ -1,0 +1,116 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const pedidos = require("../public/regras.js");
+const { configurar, validarFretes } = require("../scripts/configurar.cjs");
+const modelo = require("../loja.json");
+require("../public/configuracao.js");
+
+const previa = globalThis.configuracaoLoja;
+const ativacao = { VERCEL_ENV: "production", CHECKOUT_VALIDADO: "sim" };
+const cotacao = pedidos.consultarEntrega("01001-000", previa.entregas);
+const cenarios = [
+  { bolas: false, estrela: false, oferta: "kit", subtotal: 14900, total: 16390 },
+  { bolas: true, estrela: false, oferta: "kitBolas", subtotal: 18890, total: 20380 },
+  { bolas: false, estrela: true, oferta: "kitEstrela", subtotal: 17890, total: 17890 },
+  { bolas: true, estrela: true, oferta: "kitBolasEstrela", subtotal: 21880, total: 21880 }
+];
+
+function dadosTeste() {
+  const dados = structuredClone(modelo);
+  dados.empresa = {
+    "razao-social": "Empresa de teste",
+    cnpj: "Apenas para testes",
+    endereco: "Endereço de teste",
+    email: "loja@example.invalid",
+    whatsapp: "+55 11 90000-0000"
+  };
+  dados.politicas = { entrega: "Teste", trocas: "Teste", privacidade: "Teste" };
+  dados.avaliacoes = [];
+  dados.entregas = structuredClone(previa.entregas);
+  dados.ofertaEstrela = "carrinho";
+  dados.origemCheckout = "https://checkout.example.invalid";
+  for (const cenario of cenarios) {
+    dados.checkouts[cenario.oferta] = {
+      centavos: cenario.subtotal,
+      url: dados.origemCheckout + "/" + cenario.oferta
+    };
+  }
+  return dados;
+}
+
+for (const cenario of cenarios) {
+  test("Total em centavos e entrega de " + cenario.oferta, () => {
+    const resumo = pedidos.resumir(cenario, cotacao);
+    assert.equal(resumo.subtotal, cenario.subtotal);
+    assert.equal(resumo.total, cenario.total);
+    assert.equal(resumo.frete, cenario.estrela ? 0 : 1490);
+    const simulado = pedidos.prepararCheckout(cenario, cotacao, previa);
+    assert.deepEqual(simulado, { ...resumo, destino: null, entrega: cotacao });
+    assert.equal(simulado.entrega.minimo, 2);
+    assert.equal(simulado.entrega.maximo, 4);
+  });
+
+  test("Destino hospedado da oferta " + cenario.oferta, () => {
+    const teste = configurar(dadosTeste(), previa, ativacao);
+    const saida = pedidos.prepararCheckout(cenario, cotacao, teste);
+    assert.equal(saida.destino, teste.origemCheckout + "/" + cenario.oferta);
+    assert.equal(saida.total, cenario.total);
+    assert.equal(saida.oferta, cenario.oferta);
+  });
+}
+
+test("Retirar a estrela restaura cada tarifa e mantém o prazo", () => {
+  for (const faixa of previa.entregas) {
+    for (const cep of [faixa.inicio, faixa.fim]) {
+      const entrega = pedidos.consultarEntrega(cep, previa.entregas);
+      const com = pedidos.resumir({ bolas: true, estrela: true }, entrega);
+      const sem = pedidos.resumir({ bolas: true, estrela: false }, entrega);
+      assert.equal(com.frete, 0);
+      assert.equal(sem.frete, faixa.centavos);
+      assert.equal(sem.total, 18890 + faixa.centavos);
+      assert.equal(entrega.minimo, faixa.minimo);
+      assert.equal(entrega.maximo, faixa.maximo);
+    }
+  }
+});
+
+test("CEP incompleto, desatendido ou cotação antiga impedem o checkout", () => {
+  assert.throws(() => pedidos.consultarEntrega("123", previa.entregas), /oito números/);
+  assert.throws(() => pedidos.consultarEntrega("00000-000", previa.entregas), /indisponível/);
+  assert.throws(() => pedidos.prepararCheckout(cenarios[3], null, previa), /CEP/);
+  const falsa = { ...cotacao, centavos: 0 };
+  assert.throws(() => pedidos.prepararCheckout(cenarios[0], falsa, previa), /cotação mudou/);
+});
+
+test("Não há vendas com dados pendentes e nenhuma avaliação fictícia entra no build público", () => {
+  const envio = configurar(modelo, previa, { VERCEL_ENV: "production" });
+  assert.equal(envio.modo, "demonstracao");
+  assert.deepEqual(envio.avaliacoes, []);
+  assert.equal(envio.amostras, false);
+  assert.equal(previa.avaliacoes.length, 3);
+  assert.throws(() => configurar({ ...modelo, empresa: {} }, previa, ativacao), /empresa/);
+  const rascunho = configurar(dadosTeste(), previa, { VERCEL_ENV: "preview", CHECKOUT_VALIDADO: "sim" });
+  assert.equal(rascunho.modo, "demonstracao");
+});
+
+test("Order bump nativo usa duas ofertas e evita a segunda seleção", () => {
+  const dados = dadosTeste();
+  dados.ofertaEstrela = "bravopay";
+  delete dados.checkouts.kitEstrela;
+  delete dados.checkouts.kitBolasEstrela;
+  const nativo = configurar(dados, previa, ativacao);
+  assert.equal(pedidos.prepararCheckout(cenarios[1], cotacao, nativo).oferta, "kitBolas");
+  assert.throws(() => pedidos.prepararCheckout(cenarios[2], cotacao, nativo), /estrela/);
+});
+
+test("Recusa faixas sobrepostas, fretes inválidos, URL divergente e preço incorreto", () => {
+  const faixa = previa.entregas[0];
+  assert.throws(() => validarFretes([faixa, faixa]), /sobreposição/);
+  assert.throws(() => validarFretes([{ ...faixa, centavos: -1 }]), /centavos/);
+  const dados = dadosTeste();
+  dados.checkouts.kitEstrela.url = "https://externo.example.invalid/oferta";
+  assert.throws(() => configurar(dados, previa, ativacao), /endereço/);
+  const precoErrado = dadosTeste();
+  precoErrado.checkouts.kit.centavos = 1;
+  assert.throws(() => configurar(precoErrado, previa, ativacao), /indisponível/);
+});

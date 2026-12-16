@@ -1,0 +1,24 @@
+{
+  "empresa": {
+    "razao-social": "",
+    "cnpj": "",
+    "endereco": "",
+    "email": "",
+    "whatsapp": ""
+  },
+  "politicas": {
+    "entrega": "",
+    "trocas": "",
+    "privacidade": ""
+  },
+  "entregas": [],
+  "avaliacoes": [],
+  "ofertaEstrela": "carrinho",
+  "origemCheckout": "",
+  "checkouts": {
+    "kit": { "centavos": 14900, "url": "" },
+    "kitBolas": { "centavos": 18890, "url": "" },
+    "kitEstrela": { "centavos": 17890, "url": "" },
+    "kitBolasEstrela": { "centavos": 21880, "url": "" }
+  }
+}

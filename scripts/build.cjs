@@ -10,9 +10,17 @@ const saida = path.join(raiz, "dist");
 const configuracao = configurar(dados, globalThis.configuracaoLoja, process.env);
 const venda = configuracao.modo === "venda";
 
+if (venda && configuracao.pagamento === "tichupay") {
+  const headers = require("../vercel.json").headers[0].headers;
+  const csp = headers.find(h => h.key === "Content-Security-Policy").value;
+  if (!csp.split(";").some(regra => regra.trim() === "connect-src 'self' " + configuracao.apiPix)) {
+    throw new Error("Confira connect-src em vercel.json para autorizar somente o servidor Pix indicado.");
+  }
+}
+
 fs.rmSync(saida, { recursive: true, force: true });
 fs.mkdirSync(path.join(saida, "imagens"), { recursive: true });
-for (const arquivo of ["loja.css", "loja.js", "regras.js"]) {
+for (const arquivo of ["loja.css", "loja.js", "regras.js", "pix.js"]) {
   fs.copyFileSync(path.join(entrada, arquivo), path.join(saida, arquivo));
 }
 
@@ -30,4 +38,4 @@ if (venda) {
     .replace('id="aviso-previa"', 'id="aviso-previa" hidden');
 }
 fs.writeFileSync(path.join(saida, "index.html"), html);
-console.log(venda ? "Loja com checkout hospedado." : "Demonstração sem cobranças.");
+console.log(venda ? "Loja com checkout ativo." : "Demonstração sem cobranças.");

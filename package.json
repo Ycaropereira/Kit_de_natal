@@ -4,6 +4,7 @@
   "private": true,
   "description": "Página de venda do kit de Natal de 1,50 m",
   "scripts": {
+    "start": "node servidor/http.cjs",
     "build": "node scripts/build.cjs",
     "test": "node --test testes/*.test.cjs"
   },

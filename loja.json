@@ -13,6 +13,8 @@
   },
   "entregas": [],
   "avaliacoes": [],
+  "pagamento": "tichupay",
+  "apiPix": "",
   "ofertaEstrela": "carrinho",
   "origemCheckout": "",
   "checkouts": {

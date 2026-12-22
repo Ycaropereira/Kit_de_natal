@@ -15,6 +15,7 @@
   <script defer src="configuracao.js"></script>
   <script defer src="regras.js"></script>
   <script defer src="loja.js"></script>
+  <script defer src="pix.js"></script>
 </head>
 <body>
   <div class="preview" id="aviso-previa">Prévia da loja · Checkout demonstrativo</div>
@@ -171,13 +172,91 @@
       <button class="primary" type="button" id="voltar-loja" hidden>Voltar à loja</button>
     </div>
 
+    <div id="dados-entrega" hidden>
+      <div class="etapas" aria-label="Etapa 1 de 3"><b>Entrega</b><span>Revisão</span><span>Pix</span></div>
+      <p class="nota-demo" id="nota-entrega">Simulação com dados fictícios</p>
+      <form id="form-entrega" method="dialog">
+        <div class="campos">
+          <label class="inteiro">Nome completo
+            <input name="nome" autocomplete="name" required minlength="3" maxlength="100">
+          </label>
+          <label class="inteiro">E-mail
+            <input type="email" name="email" autocomplete="email" required maxlength="180">
+          </label>
+          <label>Celular com DDD
+            <input type="tel" name="telefone" autocomplete="tel" inputmode="tel" required minlength="10" maxlength="20" placeholder="(11) 90000-0000">
+          </label>
+          <label>CEP
+            <input id="cep-confirmado" readonly autocomplete="off">
+          </label>
+          <label class="inteiro">Rua ou avenida
+            <input name="rua" autocomplete="address-line1" required minlength="2" maxlength="140">
+          </label>
+          <label>Número
+            <input name="numero" required maxlength="16">
+          </label>
+          <label>Complemento
+            <input name="complemento" autocomplete="address-line2" maxlength="100" placeholder="Opcional">
+          </label>
+          <label class="inteiro">Bairro
+            <input name="bairro" autocomplete="address-level3" required minlength="2" maxlength="100">
+          </label>
+          <div class="cidade inteiro">
+            <label>Cidade
+              <input name="cidade" autocomplete="address-level2" required minlength="2" maxlength="100">
+            </label>
+            <label>UF
+              <input name="uf" autocomplete="address-level1" required minlength="2" maxlength="2" autocapitalize="characters">
+            </label>
+          </div>
+        </div>
+        <p class="erro" id="erro-dados" role="alert" hidden></p>
+        <button class="primary" type="submit">Revisar pedido</button>
+        <button class="sec-link" type="button" id="rever-carrinho">Voltar ao carrinho e ao CEP</button>
+      </form>
+    </div>
+
     <div id="checkout" hidden>
-      <p class="dica" id="aviso-checkout">Checkout demonstrativo · Nenhuma cobrança será feita.</p>
+      <div class="etapas" aria-label="Etapa 2 de 3"><span>Entrega</span><b>Revisão</b><span>Pix</span></div>
+      <p class="nota-demo" id="aviso-checkout">Demonstração · Nenhuma cobrança será feita.</p>
       <div id="linhas-checkout" class="cart-items"></div>
-      <p class="prazo" id="entrega-checkout"></p>
-      <div class="line total"><strong>Total</strong><output id="total-checkout"></output></div>
-      <button class="primary" type="button" id="finalizar">Concluir simulação</button>
-      <button class="secondary" type="button" id="rever-carrinho">Rever carrinho</button>
+      <div class="destino">
+        <strong id="destinatario"></strong>
+        <p id="endereco-checkout"></p>
+        <p class="prazo" id="entrega-checkout"></p>
+      </div>
+      <div class="line total"><strong>Total no Pix</strong><output id="total-checkout"></output></div>
+      <p class="erro" id="erro-pix" role="alert" hidden></p>
+      <button class="primary" type="button" id="finalizar">Simular Pix</button>
+      <button class="secondary" type="button" id="editar-entrega">Editar dados de entrega</button>
+      <button class="sec-link" type="button" id="editar-itens">Rever carrinho</button>
+    </div>
+
+    <div id="pagamento" hidden>
+      <div class="etapas" aria-label="Etapa 3 de 3"><span>Entrega</span><span>Revisão</span><b>Pix</b></div>
+      <div class="pix-painel">
+        <p id="pix-situacao" role="status"></p>
+        <strong id="pix-valor"></strong>
+        <div id="pix-demo" hidden>
+          <svg viewBox="0 0 48 48" width="64" height="64" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+            <path d="M3 15V7a4 4 0 0 1 4-4h8M33 3h8a4 4 0 0 1 4 4v8M45 33v8a4 4 0 0 1-4 4h-8M15 45H7a4 4 0 0 1-4-4v-8"/>
+            <path d="M24 9Q26 22 39 24Q26 26 24 39Q22 26 9 24Q22 22 24 9" fill="currentColor" stroke-width="1"/>
+          </svg>
+          <p>Na loja ativa, o QR Code e o Pix Copia e Cola aparecem aqui.</p>
+          <small>Simulação sem valor de pagamento</small>
+        </div>
+        <img id="pix-qr" hidden alt="QR Code para pagar este pedido com Pix" width="196" height="196">
+        <p id="pix-instrucao" hidden>Escaneie o QR Code ou cole o código no app do seu banco. Confira o valor antes de confirmar.</p>
+        <p class="prazo" id="pix-prazo" hidden></p>
+      </div>
+      <p id="pix-id" hidden></p>
+      <p class="erro" id="erro-consulta" role="alert" hidden></p>
+      <input id="pix-codigo" aria-label="Pix Copia e Cola" readonly hidden>
+      <button class="primary" id="copiar-pix" type="button" hidden>Copiar código Pix</button>
+      <button class="primary" id="simular-pago" type="button" hidden>Simular pagamento aprovado</button>
+      <button class="secondary" id="consultar-pix" type="button" hidden>Verificar pagamento</button>
+      <button class="sec-link" id="rever-pix" type="button" hidden>Voltar à revisão</button>
+      <button class="secondary" id="sair-pix" type="button" hidden>Voltar à loja</button>
     </div>
 
     <div id="conclusao" hidden>

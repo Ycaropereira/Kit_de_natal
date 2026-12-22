@@ -54,11 +54,25 @@ function validarCheckouts(dados) {
   }
 }
 
+function validarLojaPix(dados) {
+  validarDados(dados);
+  validarFretes(dados.entregas);
+  exigir(dados.pagamento === "tichupay" && dados.ofertaEstrela === "carrinho",
+    "Configure o Pix da TichuPay com a estrela no carrinho.");
+  exigir(/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(dados.apiPix),
+    "Informe a origem HTTPS do backend em apiPix, sem caminho nem barra final.");
+}
+
 function configurar(dados, previa, ambiente) {
   const producao = ambiente.VERCEL_ENV === "production";
   const vender = producao && ambiente.CHECKOUT_VALIDADO === "sim";
   if (vender) {
     const config = { ...dados, modo: "venda", amostras: false, freteExemplo: false };
+    if (config.pagamento === "tichupay") {
+      validarLojaPix(config);
+      return config;
+    }
+    exigir(config.pagamento === "hospedado", "Meio de pagamento inválido.");
     validarDados(config);
     validarFretes(config.entregas);
     validarCheckouts(config);
@@ -83,4 +97,4 @@ function configurar(dados, previa, ambiente) {
   return config;
 }
 
-module.exports = { configurar, validarFretes };
+module.exports = { configurar, validarFretes, validarLojaPix };

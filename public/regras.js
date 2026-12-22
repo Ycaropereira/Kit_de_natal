@@ -55,7 +55,8 @@ const pedidos = (() => {
       throw new Error("A estrela estará disponível no checkout.");
     }
     const resumo = resumir(escolhas, entrega);
-    if (configuracao.modo === "demonstracao") {
+    if (configuracao.modo === "demonstracao" ||
+        (configuracao.modo === "venda" && configuracao.pagamento === "tichupay")) {
       return { ...resumo, entrega, destino: null };
     }
     const oferta = configuracao.checkouts?.[resumo.oferta];

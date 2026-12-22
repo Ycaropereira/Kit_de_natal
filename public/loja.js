@@ -144,6 +144,7 @@ function exibirCarrinho(apenasConsulta = false) {
 }
 
 function iniciarCompra() {
+  if (pixCheckout.retomar()) return;
   bolas = false;
   estrela.checked = false;
   checkout = null;
@@ -173,6 +174,10 @@ function continuar() {
     return;
   }
 
+  pixCheckout.entrega();
+}
+
+function revisar() {
   porId("linhas-checkout").replaceChildren();
   for (const item of checkout.itens) incluirLinha(item.nome, moeda(item.valor));
   incluirLinha("Frete", checkout.frete === 0 ? "Grátis" : moeda(checkout.frete));
@@ -230,9 +235,3 @@ porId("cep-exemplo").addEventListener("click", () => {
   calcularFrete();
 });
 porId("continuar").addEventListener("click", continuar);
-porId("finalizar").addEventListener("click", () => {
-  if (!demonstracao || !checkout) return;
-  porId("resultado").textContent = "Total simulado de " + moeda(checkout.total)
-    + ". Esta é uma prévia. Nenhum pedido ou pagamento foi gerado.";
-  abrirEtapa("conclusao", "Simulação concluída");
-});

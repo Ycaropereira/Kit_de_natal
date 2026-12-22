@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: kit-de-natal-pix
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm test
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: LOJA_ORIGIN
+        value: https://kit-de-natal-two.vercel.app
+      - key: PIX_ATIVO
+        value: "nao"

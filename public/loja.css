@@ -902,3 +902,91 @@ dialog #calcular {
     margin-left: 0;
   }
 }
+
+/* Checkout */
+.etapas {
+  display: flex;
+  gap: 8px;
+  margin: 2px 0 18px;
+  color: var(--muted);
+  font-size: .83rem;
+}
+.etapas > * {
+  flex: 1;
+  padding-top: 6px;
+  border-top: 3px solid var(--line);
+}
+.etapas b {
+  color: var(--green);
+  border-color: var(--green);
+}
+.nota-demo {
+  background: #f8efe2;
+  color: #62401f;
+  border-radius: 8px;
+  font-size: .87rem;
+  padding: 9px 12px;
+  margin-bottom: 14px;
+}
+.campos, .cidade { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px 12px; }
+.campos label { min-width: 0; font-size: .87rem; font-weight: 600; }
+.campos .inteiro { grid-column: 1 / -1; }
+.cidade { grid-template-columns: 1fr 68px; }
+.campos input, #pix-codigo {
+  display: block;
+  font-size: 1rem;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  margin-top: 3px;
+  background: #fff;
+  border: 1px solid #baa99a;
+  color: var(--ink);
+  font-weight: 400;
+  border-radius: 8px;
+}
+.campos input:read-only { background: var(--paper); color: var(--muted); }
+.campos input[name="uf"] { text-transform: uppercase; }
+#form-entrega .primary { margin-top: 18px; }
+.sec-link {
+  display: block;
+  border: none;
+  background: none;
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+  margin: 4px auto 0;
+  padding: 12px 6px 6px;
+  font-size: .91rem;
+}
+dialog button:disabled { opacity: .65; cursor: wait; }
+.destino, .pix-painel {
+  padding: 16px;
+  border-radius: 12px;
+  background: #f2f4ed;
+  color: var(--green);
+  overflow-wrap: anywhere;
+}
+.destino p { margin: 3px 0; font-size: .9rem; }
+.pix-painel { text-align: center; }
+.pix-painel p { margin: 4px auto; font-size: .94rem; max-width: 35ch; }
+#pix-situacao { margin: 0; font-weight: 650; }
+#pix-valor { display: block; font-size: 2.1rem; letter-spacing: -.035em; }
+#pix-demo { margin: 12px auto 6px; padding: 18px 8px 8px; border-top: 1px solid #cbd4c9; }
+#pix-demo small { display: block; color: var(--red-dark); margin-top: 12px; }
+#pix-qr { display: block; max-width: 100%; height: auto; margin: 10px auto; background: white; padding: 8px; }
+#pix-id { overflow-wrap: anywhere; font-size: .81rem; margin: 12px 0; color: var(--muted); }
+#resultado { white-space: pre-line; overflow-wrap: anywhere; }
+
+@media (max-height: 890px) {
+  #dados-entrega .etapas { margin-bottom: 10px; }
+  #nota-entrega { margin-bottom: 9px; padding: 6px 9px; }
+  .campos { row-gap: 6px; }
+  #form-entrega .primary { margin-top: 12px; }
+}
+
+@media (max-width: 365px) {
+  .campos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .campos label:has([name="telefone"]), .campos label:has(#cep-confirmado) { grid-column: 1 / -1; }
+}

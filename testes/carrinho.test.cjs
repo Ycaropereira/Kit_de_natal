@@ -27,6 +27,7 @@ function dadosTeste() {
   dados.politicas = { entrega: "Teste", trocas: "Teste", privacidade: "Teste" };
   dados.avaliacoes = [];
   dados.entregas = structuredClone(previa.entregas);
+  dados.pagamento = "hospedado";
   dados.ofertaEstrela = "carrinho";
   dados.origemCheckout = "https://checkout.example.invalid";
   for (const cenario of cenarios) {

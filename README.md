@@ -18,7 +18,9 @@ Para conferir uma compra, use o CEP de exemplo 01001-000. Na demonstração, a e
 
 ## GitHub e Vercel
 
-No projeto **kit-de-natal** que já existe na Vercel, conecte o repositório em **Settings → Git** se quiser publicar a partir do GitHub. Mantenha a raiz do projeto no diretório de `package.json`. A Vercel executa `npm run build` e publica `dist`.
+O projeto **kit-de-natal** já está conectado ao GitHub. Mantenha a raiz no diretório de `package.json`. Alterações em uma branch de prévia não ativam cobranças. A Vercel executa `npm run build` e publica `dist`.
+
+A tela de entrega da demonstração usa dados fictícios, sem transmitir o formulário. A opção **Simular pagamento aprovado** só existe na demonstração. Não é gerado um Pix pagável.
 
 Com Node.js 22 ou mais recente, execute `npm test` para conferir os cenários e `npm run build` para gerar a demonstração. O projeto usa os recursos nativos do Node. A pasta `dist` é gerada a cada build.
 
@@ -38,19 +40,43 @@ O arquivo `loja.json` contém apenas informações públicas. Mantenha senhas, t
 }
 ```
 
-## Ativar o checkout da BravoPay
+## Pix avulso com a TichuPay
 
-A integração preparada usa **links públicos de ofertas hospedadas**, sujeitos à confirmação das opções na conta. O checkout da BravoPay precisa validar os produtos, o CEP de entrega, a tarifa, o prazo e o total. O site seleciona o link da oferta pelo pedido. O comprador informa o endereço definitivo no checkout. O gateway gerencia os pedidos e a confirmação de pagamento.
+A configuração inicial é demonstrativa. O site da Vercel chama o serviço Node do Render e o Render acessa a TichuPay e o Supabase. Os dados de entrega ficam na tabela de pedidos. O gateway recebe o valor, uma descrição curta e o identificador do pedido. A loja oferece a estrela uma única vez no carrinho.
 
-Em `origemCheckout`, use a origem HTTPS exata dos links da loja, sem caminho e sem a barra final. Em `checkouts`, preencha cada `url` a partir do painel. Escolha uma das duas configurações, conforme os recursos da conta.
+Use `pagamento` igual a `tichupay` e `ofertaEstrela` igual a `carrinho`. O modo antigo por links, disponível com `pagamento` igual a `hospedado`, é independente do Pix. Deixe `origemCheckout` e as URLs de `checkouts` em branco para a TichuPay.
 
-| Valor de `ofertaEstrela` | Configuração |
+### Preparar em modo fechado
+
+1. Em um projeto Supabase destinado à loja, execute [supabase/pedidos.sql](supabase/pedidos.sql) uma vez no SQL Editor. A tabela `public.pedidos_natal` tem RLS e bloqueia os papéis `anon` e `authenticated`. Mantenha a Data API disponível para o servidor. Use uma chave secreta separada do projeto.
+2. No Render, crie um Web Service com o código desta versão pelo [render.yaml](render.yaml) ou configure Node 24, build `npm ci && npm test`, início `npm start` e verificação `/healthz`. Mantenha `PIX_ATIVO=nao`. O plano gratuito do arquivo serve para preparar o serviço. Dimensione a instância e verifique o tempo de resposta antes de vender.
+3. Anote a URL HTTPS que o Render atribuiu ao serviço e consulte `/healthz`. O resultado inicial deve indicar `pixAtivo` falso. Esse endereço testa o processo, sem chamar o banco ou o gateway.
+4. No painel da TichuPay, confira se há ambiente de homologação. A tela de produção gera credenciais reais. Em **Integrações → API Keys → Nova chave**, use uma chave exclusiva do projeto. Se houver escolha de permissões, limite a criar e consultar Pix e deixe saques e repasses desativados. Salve a chave no cofre do servidor quando for exibida.
+5. Em **Integrações → Webhooks → + Endpoint**, use a URL HTTPS do serviço Render seguida de `/webhooks/tichupay`. Selecione somente `payment.confirmed`. Use o segredo HMAC associado à conta. Se não tiver o segredo atual, consulte o suporte sobre a recuperação ou planeje a rotação com todos os sistemas que já usam essa conta. O servidor rejeita eventos sem assinatura válida. Ele usa o endpoint global e omite `webhook_url` na cobrança.
+6. Cadastre os valores abaixo em **Environment** no Render. Chaves e segredos ficam exclusivamente no servidor. A URL da loja deve coincidir exatamente com a origem usada pelo comprador.
+
+| Variável no Render | Valor esperado |
 | --- | --- |
-| `bravopay` | Use se a BravoPay permitir que o adicional zere o frete de todo o pedido. Preencha os links `kit` e `kitBolas`. No painel, configure a estrela desmarcada por R$ 29,90 nos dois checkouts, com a regra de frete grátis. O site deixa a escolha da estrela para o gateway. |
-| `carrinho` | Se a BravoPay puder validar ofertas hospedadas por combinação, use os quatro links. A estrela aparece apenas no site. Cadastre `kitEstrela` e `kitBolasEstrela` com frete grátis, desative a oferta duplicada no gateway e configure a mesma tabela de frete para `kit` e `kitBolas`. |
+| `TICHUPAY_API_KEY` | Chave de API para Pix |
+| `TICHUPAY_WEBHOOK_SECRET` | Segredo HMAC da TichuPay |
+| `SUPABASE_URL` | Origem do projeto com o formato `https://REFERENCIA.supabase.co` |
+| `SUPABASE_SECRET_KEY` | Chave de servidor iniciada por `sb_secret_` |
+| `LOJA_ORIGIN` | Origem do site, por exemplo `https://kit-de-natal-two.vercel.app`, sem barra final |
+| `PIX_ATIVO` | `nao` inicialmente. O valor `sim` habilita a criação de cobranças com credenciais válidas. |
 
-Confirme as quatro combinações no ambiente de teste da conta, inclusive ao trocar o CEP, adicionar e remover a estrela. Compare os produtos, o frete e o total com o resumo. Confira o status do pagamento no painel. Os testes automatizados usam destinos fictícios e validam a seleção local.
+### Antes de ativar
 
-Se a conta exigir uma sessão dinâmica via API para aplicar as tarifas, mantenha o modo demonstrativo. Essa alternativa exige o contrato oficial de criação da sessão e confirmação do pagamento antes de implementar o serviço no Render. A versão entregue usa o checkout hospedado. Ela dispensa banco de dados próprio e webhooks locais.
+- Conclua o cadastro da loja, políticas e faixas de entrega em `loja.json`. Defina acesso e retenção dos dados dos compradores. Configure na Vercel um plano compatível com uso comercial.
+- Em `loja.json`, preencha `apiPix` com a origem HTTPS do serviço Render sem caminho ou barra final. Acrescente à política de conteúdo em `vercel.json` a diretiva `connect-src 'self' https://SEU-SERVICO.onrender.com`, substituindo o exemplo pela mesma origem. Separe as diretivas por ponto e vírgula. O build de venda verifica essa correspondência.
+- Rode `npm test`. Os testes usam provedores simulados. Confirme com a TichuPay o procedimento de homologação antes de usar uma conta real. O cliente de API implementa o endereço oficial publicado pela TichuPay. Caso a homologação tenha outro endereço, ajuste o cliente em uma versão de teste isolada.
+- Confira as quatro combinações, o frete com e sem estrela, o prazo e a tarifação em outro CEP. Valide também o webhook, o valor bruto e o identificador na consulta da TichuPay e a linha correspondente no banco. Nenhuma das simulações locais faz transações financeiras.
+- Depois da validação e da autorização para começar a cobrar, publique a mesma versão em ambos os serviços, com `PIX_ATIVO=sim` no Render e `CHECKOUT_VALIDADO=sim` em **Production** na Vercel. Verifique o deploy. O arquivo `Abrir-Loja.bat` continua demonstrativo.
+- Para interromper novas cobranças, coloque `PIX_ATIVO=nao` no Render, remova `CHECKOUT_VALIDADO` da Vercel e publique novamente. Mantenha a API e o webhook configurados para conciliar pagamentos pendentes.
 
-Depois de confirmar os valores reais e terminar o cadastro, defina `CHECKOUT_VALIDADO=sim` no ambiente **Production** do projeto na Vercel e publique novamente. O build exige os dados da loja, as políticas, as faixas de CEP e os links aplicáveis. Para voltar à demonstração, remova essa variável e publique outra vez. O arquivo `Abrir-Loja.bat` sempre abre a prévia local.
+### Conferência de pedidos
+
+Cada tentativa de compra recebe um identificador estável que é usado como `external_id`. A mesma aba pode retomar um Pix pendente. O servidor confere opções, total, CEP e prazo. A conversão de centavos para reais ocorre somente na chamada ao gateway. O servidor valida a assinatura HMAC do corpo original e o horário do evento antes de consultar a transação. Ele também consulta o status quando o navegador verifica o pagamento. Uma atualização condicional evita registrar duas vezes o mesmo pagamento.
+
+Para separar encomendas, consulte no Supabase os registros com `status = 'paid'`, confira o identificador e o endereço em `dados`. A tela do comprador e comprovantes enviados por terceiros são insuficientes para liberar entregas. Se houver falha de rede, confira o `external_id` na TichuPay e o histórico do webhook antes de reenviar o evento. Frete, estoque, despacho e reembolsos ainda exigem acompanhamento da loja.
+
+[Criação de Pix](https://tichupay.com/docs/create-pix) · [Consulta](https://tichupay.com/docs/get-pix) · [Webhook de pagamento](https://tichupay.com/docs/webhook-payment)

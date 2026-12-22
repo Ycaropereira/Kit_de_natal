@@ -208,7 +208,7 @@ test("Render e Vercel iniciam fechados e exigem dados reais e configuração par
   assert.throws(() => ambiente({ PIX_ATIVO: "sim" }, loja), /incompleta/);
   const env = { VERCEL_ENV: "production", CHECKOUT_VALIDADO: "sim" };
   assert.throws(() => configurar(loja, previa, env), /empresa/);
-  const completa = { ...loja, entregas: previa.entregas,
+  const completa = { ...loja, apiPix: "", entregas: previa.entregas,
     empresa: { "razao-social": "Loja Teste", cnpj: "Exemplo", endereco: "Exemplo", email: dados.email, whatsapp: "+5511900000000" },
     politicas: { entrega: "Exemplo", trocas: "Exemplo", privacidade: "Exemplo" } };
   assert.throws(() => configurar(completa, previa, env), /HTTPS/);

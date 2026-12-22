@@ -14,7 +14,7 @@
   "entregas": [],
   "avaliacoes": [],
   "pagamento": "tichupay",
-  "apiPix": "",
+  "apiPix": "https://kit-de-natal-pix.onrender.com",
   "ofertaEstrela": "carrinho",
   "origemCheckout": "",
   "checkouts": {

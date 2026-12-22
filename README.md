@@ -46,7 +46,13 @@ A configuração inicial é demonstrativa. O site da Vercel chama o serviço Nod
 
 Use `pagamento` igual a `tichupay` e `ofertaEstrela` igual a `carrinho`. O modo antigo por links, disponível com `pagamento` igual a `hospedado`, é independente do Pix. Deixe `origemCheckout` e as URLs de `checkouts` em branco para a TichuPay.
 
-### Preparar em modo fechado
+### Instalação da loja
+
+O servidor [kit-de-natal-pix](https://dashboard.render.com/web/srv-dcleb3gn74is73csmdh0) está no Render, ligado à branch `integracao/tichupay-pix`. O [projeto da loja](https://supabase.com/dashboard/project/iwtxoedgkgbhkqsdwawf) no Supabase já tem a tabela de pedidos. A configuração inicial usa a [verificação do serviço](https://kit-de-natal-pix.onrender.com/healthz) com o Pix bloqueado. A página da loja e a API ainda precisam de validação antes de iniciar as vendas.
+
+No serviço existente, use a seção Environment do Render para os segredos. A variável pública SUPABASE_URL já foi configurada. O endereço do webhook global da loja é `https://kit-de-natal-pix.onrender.com/webhooks/tichupay`. Aguarde o cadastro dos segredos e a publicação do servidor antes de ativar o envio de eventos. Quando a integração estiver aprovada e incorporada à main, altere também a branch monitorada no Render.
+
+### Preparação em um ambiente novo
 
 1. Em um projeto Supabase destinado à loja, execute [supabase/pedidos.sql](supabase/pedidos.sql) uma vez no SQL Editor. A tabela `public.pedidos_natal` tem RLS e bloqueia os papéis `anon` e `authenticated`. Mantenha a Data API disponível para o servidor. Use uma chave secreta separada do projeto.
 2. No Render, crie um Web Service com o código desta versão pelo [render.yaml](render.yaml) ou configure Node 24, build `npm ci && npm test`, início `npm start` e verificação `/healthz`. Mantenha `PIX_ATIVO=nao`. O plano gratuito do arquivo serve para preparar o serviço. Dimensione a instância e verifique o tempo de resposta antes de vender.
@@ -77,6 +83,6 @@ Use `pagamento` igual a `tichupay` e `ofertaEstrela` igual a `carrinho`. O modo 
 
 Cada tentativa de compra recebe um identificador estável que é usado como `external_id`. A mesma aba pode retomar um Pix pendente. O servidor confere opções, total, CEP e prazo. A conversão de centavos para reais ocorre somente na chamada ao gateway. O servidor valida a assinatura HMAC do corpo original e o horário do evento antes de consultar a transação. Ele também consulta o status quando o navegador verifica o pagamento. Uma atualização condicional evita registrar duas vezes o mesmo pagamento.
 
-Para separar encomendas, consulte no Supabase os registros com `status = 'paid'`, confira o identificador e o endereço em `dados`. A tela do comprador e comprovantes enviados por terceiros são insuficientes para liberar entregas. Se houver falha de rede, confira o `external_id` na TichuPay e o histórico do webhook antes de reenviar o evento. Frete, estoque, despacho e reembolsos ainda exigem acompanhamento da loja.
+Para separar encomendas, consulte no Supabase os registros com `status = 'paid'` e confira o identificador e o endereço em `dados`. A tela do comprador e comprovantes enviados por terceiros são insuficientes para liberar entregas. Se houver falha de rede, confira o `external_id` na TichuPay e o histórico do webhook antes de reenviar o evento. Frete, estoque, despacho e reembolsos ainda exigem acompanhamento da loja.
 
 [Criação de Pix](https://tichupay.com/docs/create-pix) · [Consulta](https://tichupay.com/docs/get-pix) · [Webhook de pagamento](https://tichupay.com/docs/webhook-payment)

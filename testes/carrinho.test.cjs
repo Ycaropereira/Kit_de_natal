@@ -144,7 +144,10 @@ test("Identificação pública por ambiente só inclui campos permitidos e não 
   const env = { LOJA_PUBLICA: "sim", LOJA_CNPJ: "12.ABC.345/01DE-35",
     LOJA_RAZAO_SOCIAL: "  Empresa de exemplo ", TICHUPAY_API_KEY: "nao-publicar" };
   const vitrine = configurar(loja, previa, env);
-  assert.deepEqual(vitrine.empresa, { cnpj: env.LOJA_CNPJ, "razao-social": "Empresa de exemplo" });
+  assert.deepEqual(vitrine.empresa, {});
+  assert.deepEqual(configurar(loja, previa, { ...env, LOJA_WHATSAPP: "+55 11 90000-0000",
+    LOJA_ENDERECO: "Endereço de teste", LOJA_EMAIL: "loja@example.invalid" }).empresa,
+    { whatsapp: "+55 11 90000-0000" });
   assert.equal(vitrine.vitrine, true);
   assert.equal(JSON.stringify(vitrine).includes("nao-publicar"), false);
   assert.deepEqual(loja.empresa, {});

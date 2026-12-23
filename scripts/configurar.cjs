@@ -126,9 +126,10 @@ function configurar(dados, previa, ambiente) {
     // A vitrine pública permite montar o carrinho e consultar o frete,
     // sem pedir dados pessoais ou mostrar uma aprovação fictícia.
     config.vitrine = true;
-    const empresa = dados.empresa;
-    config.empresa = empresa["razao-social"]?.trim() && validarCnpj(empresa.cnpj)
-      ? empresa : {};
+    // A vitrine sem vendas não publica a identificação pessoal do MEI.
+    // O canal de atendimento só aparece se for informado para a vitrine.
+    const whatsapp = ambiente.LOJA_WHATSAPP?.trim();
+    config.empresa = whatsapp ? { whatsapp } : {};
     config.exemplos = previa.avaliacoes.map(({ nome, foto, texto }) => ({ nome, foto, texto }));
     config.amostras = false;
     config.avaliacoes = [];

@@ -96,7 +96,7 @@ function configurar(dados, previa, ambiente) {
     return config;
   }
 
-  // As avaliações fictícias ficam restritas à demonstração local ou privada.
+  // A venda acima usa exclusivamente as avaliações reais fornecidas pela loja.
   const config = structuredClone(previa);
   config.empresa = dados.empresa;
   for (const nome of Object.keys(config.politicas)) {
@@ -111,6 +111,8 @@ function configurar(dados, previa, ambiente) {
     // A vitrine pública permite montar o carrinho e consultar o frete,
     // sem pedir dados pessoais ou mostrar uma aprovação fictícia.
     config.vitrine = true;
+    config.empresa = { ...dados.empresa, cnpj: "" };
+    config.exemplos = previa.avaliacoes.map(({ nome, foto, texto }) => ({ nome, foto, texto }));
     config.amostras = false;
     config.avaliacoes = [];
   }

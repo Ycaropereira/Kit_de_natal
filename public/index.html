@@ -15,11 +15,46 @@
   <link rel="stylesheet" href="loja.css">
   <script defer src="configuracao.js"></script>
   <script defer src="regras.js"></script>
+  <script defer src="natal.js"></script>
   <script defer src="loja.js"></script>
   <script defer src="pix.js"></script>
 </head>
 <body>
-  <div class="preview" id="aviso-previa">Prévia da loja · Checkout demonstrativo</div>
+  <aside id="campanha" aria-label="Ofertas de Natal" aria-roledescription="carrossel">
+    <div class="faixa">
+      <div class="mensagens">
+        <button id="chamada-anterior" type="button" aria-label="Mensagem anterior">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <div class="janela" aria-live="off">
+          <span class="chamada">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9C1 9 5 0 9 4c2 2 3 5 3 5zm0 0c11 0 7-9 3-5-2 2-3 5-3 5z"/></svg>
+            <span>Kit de Natal <strong>por R$ 149</strong></span>
+          </span>
+          <span class="chamada" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 1-5 5 .9 7L12 18l-6 3.5 1-7-5-5 7-1Z"/></svg>
+            <span>Leve a estrela e ganhe <strong>frete grátis</strong></span>
+          </span>
+          <span class="chamada" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M9 6V3h6v3M12 3V1M5 11q7 4 14 0M5 16q7 4 14 0"/></svg>
+            <span>Bolas vermelhas e douradas <strong>+ R$ 39,90</strong></span>
+          </span>
+        </div>
+        <button id="proxima-chamada" type="button" aria-label="Próxima mensagem">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <button id="alternar-chamadas" type="button" aria-label="Pausar mensagens">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pausa" d="M9 6v12m6-12v12"/><path class="tocar" d="M8 5l10 7-10 7z"/></svg>
+        </button>
+      </div>
+      <div id="ate-natal" hidden role="timer" aria-live="off" aria-label="Tempo até o Natal, horário de Brasília">
+        <span>Até o Natal</span>
+        <time datetime="2026-12-25T00:00:00-03:00">
+          <span><b>00</b>d</span><span><b>00</b>h</span><span><b>00</b>m</span><span><b>00</b>s</span>
+        </time>
+      </div>
+    </div>
+  </aside>
   <header class="header">
     <div class="nav shell">
       <span class="brand"><b aria-hidden="true">✦</b> Kit de Natal</span>
@@ -39,6 +74,7 @@
         <h1 id="titulo">Kit de Natal completo</h1>
         <p class="description">Árvore de Natal, guirlanda e pisca-pisca para decorar a casa.</p>
         <p class="price">R$ 149,00</p>
+        <p class="situacao-loja" id="aviso-previa" hidden>Checkout demonstrativo · Sem cobrança</p>
         <button class="primary" type="button" data-buy>Comprar kit por R$ 149</button>
         <button id="consultar-frete" class="link-frete" type="button">Consultar frete e prazo</button>
       </div>

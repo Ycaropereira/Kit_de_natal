@@ -18,7 +18,7 @@ Para conferir uma compra, use o CEP de exemplo 01001-000. A entrega custa R$ 14,
 
 ## Produção e prévia
 
-O site estático no Render usa a pasta `dist`, o comando `npm ci && npm test && npm run build` e a variável `LOJA_PUBLICA=sim`. A vitrine fica sem coleta de endereço e sem geração de Pix até a liberação. A Vercel Hobby fica restrita à prévia não comercial. As três avaliações ilustrativas só aparecem nas prévias identificadas e no arquivo local.
+O site estático no Render usa a pasta `dist`, o comando `npm ci && npm test && npm run build` e a variável `LOJA_PUBLICA=sim`. A vitrine fica sem coleta de endereço e sem geração de Pix até a liberação. A Vercel Hobby fica restrita à prévia não comercial. A vitrine sem vendas exibe três exemplos identificados, sem notas. No modo de venda, a seção só aparece com comentários de clientes. A contagem termina no início de 25 de dezembro de 2026, em Brasília.
 
 A referência de verificação é independente do catálogo. O script `supabase/verificacao_pix.sql` cria uma tabela com uma única linha permitida, pré-autorizada pelo administrador por uma hora. O valor é fixo em 100 centavos, sem expedição. A loja continua com o mínimo de 14.900 centavos. A página de verificação usa a referência do link para consultar o Pix e exibe separadamente a confirmação do pagamento e o recebimento do webhook assinado. Não grave o link individual em arquivos de configuração ou no repositório.
 
@@ -36,7 +36,7 @@ O arquivo `loja.json` contém apenas informações públicas. Mantenha senhas, t
 
 1. Preencha `empresa` com razão social, CNPJ, endereço, e-mail e WhatsApp com código 55 e DDD. Em `politicas`, preencha os textos definitivos de entrega, trocas e devoluções e privacidade.
 2. Em `entregas`, cadastre as faixas atendidas, em ordem crescente, sem sobreposição. Os limites são inclusivos. Os CEPs têm oito dígitos, o preço é em centavos e os prazos são em dias úteis após a aprovação do pagamento. Faixas ausentes ficam indisponíveis. O exemplo abaixo serve para mostrar o formato.
-3. Em `avaliacoes`, inclua exclusivamente avaliações reais. Cada registro usa os campos `nome`, `nota` de 1 a 5, `texto` e, opcionalmente, `foto` com um caminho como `imagens/cliente.webp`. Coloque a foto autorizada em `public/imagens`. Com a lista vazia, a seção fica oculta na loja em produção. As três avaliações fictícias são exclusivas da prévia.
+3. Em `avaliacoes`, inclua exclusivamente avaliações reais. Cada registro usa os campos `nome`, `nota` de 1 a 5, `texto` e, opcionalmente, `foto` com um caminho como `imagens/cliente.webp`. Coloque a foto autorizada em `public/imagens`. Com a lista vazia, a seção fica oculta na loja em produção. Os exemplos são exclusivos da demonstração sem vendas.
 
 ```json
 {

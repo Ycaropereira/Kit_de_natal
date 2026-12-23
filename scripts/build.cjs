@@ -20,11 +20,11 @@ if (venda && configuracao.pagamento === "tichupay") {
 
 fs.rmSync(saida, { recursive: true, force: true });
 fs.mkdirSync(path.join(saida, "imagens"), { recursive: true });
-for (const arquivo of ["loja.css", "loja.js", "regras.js", "pix.js"]) {
+for (const arquivo of ["loja.css", "loja.js", "regras.js", "pix.js", "natal.js"]) {
   fs.copyFileSync(path.join(entrada, arquivo), path.join(saida, arquivo));
 }
 
-const fotos = configuracao.avaliacoes.map(avaliacao => avaliacao.foto).filter(Boolean);
+const fotos = [...configuracao.avaliacoes, ...(configuracao.exemplos || [])].map(avaliacao => avaliacao.foto).filter(Boolean);
 const imagens = ["imagens/arvore.webp", "imagens/guirlanda.webp", "imagens/luzes.webp", ...fotos];
 for (const imagem of imagens) {
   fs.copyFileSync(path.join(entrada, imagem), path.join(saida, imagem));
@@ -40,8 +40,7 @@ if (process.env.LOJA_PUBLICA === "sim") {
   html = html.replace("<head>", '<head>\n  <meta http-equiv="Content-Security-Policy" content="' + csp + '">');
 }
 if (venda) {
-  html = html.replace('<meta name="robots" content="noindex,nofollow">', "")
-    .replace('id="aviso-previa"', 'id="aviso-previa" hidden');
+  html = html.replace('<meta name="robots" content="noindex,nofollow">', "");
 }
 fs.writeFileSync(path.join(saida, "index.html"), html);
 console.log(venda ? "Loja com checkout ativo." : "Demonstração sem cobranças.");

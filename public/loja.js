@@ -56,9 +56,15 @@ function configurarRodape() {
 }
 
 function configurarAvaliacoes() {
-  if (!loja.avaliacoes.length || (loja.amostras && !demonstracao)) return;
-  porId("aviso-avaliacoes").hidden = !loja.amostras;
-  for (const avaliacao of loja.avaliacoes) {
+  const ilustrativo = demonstracao && loja.vitrine && loja.exemplos?.length > 0;
+  const comentarios = ilustrativo ? loja.exemplos : loja.avaliacoes;
+  if (!comentarios.length || (loja.amostras && !demonstracao)) return;
+  porId("aviso-avaliacoes").hidden = !(ilustrativo || loja.amostras);
+  if (ilustrativo) {
+    porId("avaliacoes").textContent = "Comentários de exemplo";
+    porId("aviso-avaliacoes").textContent = "Nomes, fotos e comentários fictícios para demonstrar esta seção.";
+  }
+  for (const avaliacao of comentarios) {
     const card = elemento("article", "", "review");
     const cabecalho = elemento("div", "", "review-head");
     if (avaliacao.foto) {
@@ -70,11 +76,14 @@ function configurarAvaliacoes() {
     }
     const pessoa = elemento("div", "");
     pessoa.append(elemento("strong", avaliacao.nome));
-    if (loja.amostras) pessoa.append(elemento("span", "Avaliação de exemplo", "sample"));
-    const estrelas = elemento("span", "★".repeat(avaliacao.nota), "stars");
-    estrelas.setAttribute("aria-label", avaliacao.nota + " de 5 estrelas");
-    estrelas.setAttribute("role", "img");
-    cabecalho.append(pessoa, estrelas);
+    if (ilustrativo || loja.amostras) pessoa.append(elemento("span", "Exemplo fictício", "sample"));
+    cabecalho.append(pessoa);
+    if (!ilustrativo && !loja.amostras) {
+      const estrelas = elemento("span", "★".repeat(avaliacao.nota), "stars");
+      estrelas.setAttribute("aria-label", avaliacao.nota + " de 5 estrelas");
+      estrelas.setAttribute("role", "img");
+      cabecalho.append(estrelas);
+    }
     card.append(cabecalho, elemento("blockquote", "“" + avaliacao.texto + "”"));
     porId("comentarios").append(card);
   }
@@ -189,7 +198,8 @@ function revisar() {
 }
 
 if (loja.vitrine) {
-  porId("aviso-previa").textContent = "Prévia da loja · Vendas ainda não abertas";
+  porId("dados").textContent = "Cadastro em confirmação";
+  porId("aviso-previa").textContent = "Compras temporariamente indisponíveis";
   porId("continuar").textContent = "Vendas ainda não abertas";
   porId("continuar").disabled = true;
   document.querySelectorAll("[data-buy]").forEach(botao => { botao.textContent = "Montar kit por R$ 149"; });

@@ -83,7 +83,7 @@ test("CEP incompleto, desatendido ou cotação antiga impedem o checkout", () =>
   assert.throws(() => pedidos.prepararCheckout(cenarios[0], falsa, previa), /cotação mudou/);
 });
 
-test("Não há vendas com dados pendentes e nenhuma avaliação fictícia entra no build público", () => {
+test("Dados pendentes bloqueiam vendas e exemplos não entram nas avaliações de clientes", () => {
   const envio = configurar(modelo, previa, { VERCEL_ENV: "production" });
   assert.equal(envio.modo, "demonstracao");
   assert.deepEqual(envio.avaliacoes, []);
@@ -126,7 +126,12 @@ test("Build público no Render exige liberação, dados da loja e CNPJ com dígi
   const demo = configurar(loja, previa, { LOJA_PUBLICA:"sim" });
   assert.equal(demo.modo,"demonstracao");
   assert.equal(demo.avaliacoes.length,0);
-  assert.equal(configurar(loja, previa, env).modo,"venda");
+  assert.equal(demo.exemplos.length,3);
+  assert.ok(demo.exemplos.every(item => !("nota" in item)));
+  const ativa = configurar(loja, previa, env);
+  assert.equal(ativa.modo,"venda");
+  assert.equal(ativa.exemplos,undefined);
+  assert.deepEqual(ativa.avaliacoes,[]);
   loja.empresa.cnpj = "00.000.000/0000-00";
   assert.throws(() => configurar(loja, previa, env), /CNPJ/);
   assert.equal(configurar(loja, previa, {...env,VERCEL_ENV:"preview"}).modo,"demonstracao");

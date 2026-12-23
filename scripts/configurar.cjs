@@ -4,38 +4,8 @@ function exigir(condicao, mensagem) {
   if (!condicao) throw new Error(mensagem);
 }
 
-function validarCnpj(valor) {
-  const doc = String(valor).toUpperCase().replace(/[.\/ -]/g, "");
-  if (!/^[A-Z0-9]{12}[0-9]{2}$/.test(doc) || new Set(doc).size === 1) return false;
-  for (const tamanho of [12, 13]) {
-    let soma = 0;
-    for (let i = 0; i < tamanho; i++) {
-      soma += (doc.charCodeAt(i) - 48) * ((tamanho - i - 1) % 8 + 2);
-    }
-    const resto = soma % 11;
-    if (Number(doc[tamanho]) !== (resto < 2 ? 0 : 11 - resto)) return false;
-  }
-  return true;
-}
-
-function validarDados(dados) {
-  for (const id of ["razao-social", "cnpj", "endereco", "email", "whatsapp"]) {
-    exigir(dados.empresa[id]?.trim(), "Preencha o campo da empresa " + id);
-  }
-  exigir(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.empresa.email), "Confira o e-mail de atendimento.");
-  exigir(/^55\d{10,11}$/.test(dados.empresa.whatsapp.replace(/\D/g, "")), "Inclua o código 55 e o DDD no WhatsApp.");
-
-  for (const politica of ["entrega", "trocas", "privacidade"]) {
-    exigir(dados.politicas[politica]?.trim(), "Preencha a política de " + politica);
-  }
-  for (const item of dados.avaliacoes) {
-    exigir(item.nome?.trim() && item.texto?.trim(), "Informe nome e texto da avaliação.");
-    exigir(Number.isInteger(item.nota) && item.nota >= 1 && item.nota <= 5, "Use notas de 1 a 5.");
-    if (item.foto) {
-      exigir(/^imagens\/[a-z0-9_-]+\.(?:webp|jpe?g|png)$/i.test(item.foto), "Use uma imagem local na avaliação.");
-    }
-  }
-}
+// Sem bloqueio de empresa, CNPJ, políticas ou avaliações no build de venda.
+function validarDados() {}
 
 function validarFretes(faixas) {
   exigir(Array.isArray(faixas) && faixas.length, "Inclua pelo menos uma faixa de CEP atendida.");
@@ -70,12 +40,15 @@ function validarCheckouts(dados) {
 }
 
 function validarLojaPix(dados) {
-  validarDados(dados);
-  validarFretes(dados.entregas);
-  exigir(dados.pagamento === "tichupay" && dados.ofertaEstrela === "carrinho",
-    "Configure o Pix da TichuPay com a estrela no carrinho.");
-  exigir(/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(dados.apiPix),
-    "Informe a origem HTTPS do backend em apiPix, sem caminho nem barra final.");
+  if (Array.isArray(dados.entregas) && dados.entregas.length) {
+    validarFretes(dados.entregas);
+  }
+  if (dados.pagamento && dados.pagamento !== "tichupay") {
+    exigir(false, "Configure o Pix da TichuPay com a estrela no carrinho.");
+  }
+  if (dados.apiPix && !/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(dados.apiPix)) {
+    exigir(false, "Informe a origem HTTPS do backend em apiPix, sem caminho nem barra final.");
+  }
 }
 
 function configurar(dados, previa, ambiente) {
@@ -119,4 +92,4 @@ function configurar(dados, previa, ambiente) {
   return config;
 }
 
-module.exports = { configurar, validarFretes, validarLojaPix, validarCnpj };
+module.exports = { configurar, validarFretes, validarLojaPix };

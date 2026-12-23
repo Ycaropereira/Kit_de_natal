@@ -132,6 +132,8 @@ test("Build público no Render exige liberação, dados da loja e CNPJ com dígi
   assert.equal(ativa.modo,"venda");
   assert.equal(ativa.exemplos,undefined);
   assert.deepEqual(ativa.avaliacoes,[]);
+  loja.empresa.cnpj = "";
+  assert.throws(() => configurar(loja, previa, env), /cnpj/i);
   loja.empresa.cnpj = "00.000.000/0000-00";
   assert.throws(() => configurar(loja, previa, env), /CNPJ/);
   assert.equal(configurar(loja, previa, {...env,VERCEL_ENV:"preview"}).modo,"demonstracao");

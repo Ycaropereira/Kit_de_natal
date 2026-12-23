@@ -199,6 +199,7 @@ function revisar() {
 
 if (loja.vitrine) {
   porId("dados").textContent = "Cadastro em confirmação";
+  if (!loja.empresa.cnpj) porId("cnpj").parentElement.hidden = true;
   porId("aviso-previa").textContent = "Compras temporariamente indisponíveis";
   porId("continuar").textContent = "Vendas ainda não abertas";
   porId("continuar").disabled = true;

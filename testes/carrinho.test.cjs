@@ -138,3 +138,23 @@ test("Build público no Render exige liberação, dados da loja e CNPJ com dígi
   assert.throws(() => configurar(loja, previa, env), /CNPJ/);
   assert.equal(configurar(loja, previa, {...env,VERCEL_ENV:"preview"}).modo,"demonstracao");
 });
+
+test("Identificação pública por ambiente só inclui campos permitidos e não altera a prévia", () => {
+  const loja = { ...modelo, empresa: {} };
+  const env = { LOJA_PUBLICA: "sim", LOJA_CNPJ: "12.ABC.345/01DE-35",
+    LOJA_RAZAO_SOCIAL: "  Empresa de exemplo ", TICHUPAY_API_KEY: "nao-publicar" };
+  const vitrine = configurar(loja, previa, env);
+  assert.deepEqual(vitrine.empresa, { cnpj: env.LOJA_CNPJ, "razao-social": "Empresa de exemplo" });
+  assert.equal(vitrine.vitrine, true);
+  assert.equal(JSON.stringify(vitrine).includes("nao-publicar"), false);
+  assert.deepEqual(loja.empresa, {});
+  assert.deepEqual(configurar(loja, previa, { ...env, LOJA_CNPJ: "000" }).empresa, {});
+  assert.deepEqual(configurar(loja, previa, { ...env, VERCEL_ENV: "preview" }).empresa, {});
+  const venda = { ...env, CHECKOUT_VALIDADO: "sim" };
+  assert.throws(() => configurar(loja, previa, venda), /endereco/);
+  const completa = configurar(loja, previa, { ...venda, LOJA_ENDERECO: "Endereço de teste",
+    LOJA_EMAIL: "loja@example.invalid", LOJA_WHATSAPP: "+55 11 90000-0000" });
+  assert.equal(completa.modo, "venda");
+  assert.equal(completa.empresa.cnpj, env.LOJA_CNPJ);
+  assert.equal(completa.exemplos, undefined);
+});

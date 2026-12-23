@@ -198,7 +198,10 @@ function revisar() {
 }
 
 if (loja.vitrine) {
-  porId("dados").textContent = "Cadastro em confirmação";
+  if (!loja.empresa["razao-social"]) porId("dados").textContent = "Cadastro em confirmação";
+  for (const campo of ["endereco", "email", "whatsapp"]) {
+    if (!loja.empresa[campo]) porId(campo).parentElement.hidden = true;
+  }
   if (!loja.empresa.cnpj) porId("cnpj").parentElement.hidden = true;
   if (!loja.empresa["razao-social"]) {
     porId("razao-social").closest("dl").hidden = true;

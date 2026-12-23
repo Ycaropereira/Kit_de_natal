@@ -4,8 +4,52 @@ function exigir(condicao, mensagem) {
   if (!condicao) throw new Error(mensagem);
 }
 
-// Sem bloqueio de empresa, CNPJ, políticas ou avaliações no build de venda.
-function validarDados() {}
+function validarCnpj(valor) {
+  const doc = String(valor).toUpperCase().replace(/[.\/ -]/g, "");
+  if (!/^[A-Z0-9]{12}[0-9]{2}$/.test(doc) || new Set(doc).size === 1) return false;
+  for (const tamanho of [12, 13]) {
+    let soma = 0;
+    for (let i = 0; i < tamanho; i++) {
+      soma += (doc.charCodeAt(i) - 48) * ((tamanho - i - 1) % 8 + 2);
+    }
+    const resto = soma % 11;
+    if (Number(doc[tamanho]) !== (resto < 2 ? 0 : 11 - resto)) return false;
+  }
+  return true;
+}
+
+// Somente estes campos de identificação podem ser publicados no rodapé.
+// As credenciais de pagamento e do banco nunca fazem parte deste objeto.
+function dadosComEmpresa(dados, ambiente) {
+  const empresa = { ...dados.empresa };
+  const campos = {
+    "razao-social": "LOJA_RAZAO_SOCIAL", cnpj: "LOJA_CNPJ", endereco: "LOJA_ENDERECO",
+    email: "LOJA_EMAIL", whatsapp: "LOJA_WHATSAPP"
+  };
+  for (const [campo, chave] of Object.entries(campos)) {
+    if (typeof ambiente[chave] === "string") empresa[campo] = ambiente[chave].trim();
+  }
+  return { ...dados, empresa };
+}
+
+function validarDados(dados) {
+  for (const id of ["razao-social", "cnpj", "endereco", "email", "whatsapp"]) {
+    exigir(dados.empresa[id]?.trim(), "Preencha o campo da empresa " + id);
+  }
+  exigir(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.empresa.email), "Confira o e-mail de atendimento.");
+  exigir(/^55\d{10,11}$/.test(dados.empresa.whatsapp.replace(/\D/g, "")), "Inclua o código 55 e o DDD no WhatsApp.");
+  exigir(validarCnpj(dados.empresa.cnpj), "Confira os dígitos do CNPJ da empresa.");
+  for (const politica of ["entrega", "trocas", "privacidade"]) {
+    exigir(dados.politicas[politica]?.trim(), "Preencha a política de " + politica);
+  }
+  for (const item of dados.avaliacoes) {
+    exigir(item.nome?.trim() && item.texto?.trim(), "Informe nome e texto da avaliação.");
+    exigir(Number.isInteger(item.nota) && item.nota >= 1 && item.nota <= 5, "Use notas de 1 a 5.");
+    if (item.foto) {
+      exigir(/^imagens\/[a-z0-9_-]+\.(?:webp|jpe?g|png)$/i.test(item.foto), "Use uma imagem local na avaliação.");
+    }
+  }
+}
 
 function validarFretes(faixas) {
   exigir(Array.isArray(faixas) && faixas.length, "Inclua pelo menos uma faixa de CEP atendida.");
@@ -40,21 +84,19 @@ function validarCheckouts(dados) {
 }
 
 function validarLojaPix(dados) {
-  if (Array.isArray(dados.entregas) && dados.entregas.length) {
-    validarFretes(dados.entregas);
-  }
-  if (dados.pagamento && dados.pagamento !== "tichupay") {
-    exigir(false, "Configure o Pix da TichuPay com a estrela no carrinho.");
-  }
-  if (dados.apiPix && !/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(dados.apiPix)) {
-    exigir(false, "Informe a origem HTTPS do backend em apiPix, sem caminho nem barra final.");
-  }
+  validarDados(dados);
+  validarFretes(dados.entregas);
+  exigir(dados.pagamento === "tichupay" && dados.ofertaEstrela === "carrinho",
+    "Configure o Pix da TichuPay com a estrela no carrinho.");
+  exigir(/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(dados.apiPix),
+    "Informe a origem HTTPS do backend em apiPix, sem caminho nem barra final.");
 }
 
 function configurar(dados, previa, ambiente) {
   const producao = ambiente.VERCEL_ENV
     ? ambiente.VERCEL_ENV === "production"
     : ambiente.LOJA_PUBLICA === "sim";
+  if (producao) dados = dadosComEmpresa(dados, ambiente);
   const vender = producao && ambiente.CHECKOUT_VALIDADO === "sim";
   if (vender) {
     const config = { ...dados, modo: "venda", amostras: false, freteExemplo: false };
@@ -84,7 +126,9 @@ function configurar(dados, previa, ambiente) {
     // A vitrine pública permite montar o carrinho e consultar o frete,
     // sem pedir dados pessoais ou mostrar uma aprovação fictícia.
     config.vitrine = true;
-    config.empresa = { ...dados.empresa, cnpj: "" };
+    const empresa = dados.empresa;
+    config.empresa = empresa["razao-social"]?.trim() && validarCnpj(empresa.cnpj)
+      ? empresa : {};
     config.exemplos = previa.avaliacoes.map(({ nome, foto, texto }) => ({ nome, foto, texto }));
     config.amostras = false;
     config.avaliacoes = [];
@@ -92,4 +136,4 @@ function configurar(dados, previa, ambiente) {
   return config;
 }
 
-module.exports = { configurar, validarFretes, validarLojaPix };
+module.exports = { configurar, dadosComEmpresa, validarFretes, validarLojaPix, validarCnpj };

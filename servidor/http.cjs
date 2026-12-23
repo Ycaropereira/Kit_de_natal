@@ -6,7 +6,7 @@ const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const { ErroLoja, exigir, identificar, servico } = require("./pedidos.cjs");
 const { assinaturaValida, tichupay, supabase } = require("./integracoes.cjs");
-const { validarLojaPix } = require("../scripts/configurar.cjs");
+const { dadosComEmpresa, validarLojaPix } = require("../scripts/configurar.cjs");
 
 async function corpo(req) {
   exigir(/^application\/json(?:\s*;|$)/i.test(req.headers["content-type"]), "Envie JSON.", 415);
@@ -127,7 +127,7 @@ function ambiente(env, loja) {
     return { ativo: false, origem };
   }
   if (!origem.startsWith("https://") || new URL(origem).origin !== origem) throw new Error("Confira LOJA_ORIGIN");
-  if (ativo) validarLojaPix(loja);
+  if (ativo) validarLojaPix(dadosComEmpresa(loja, env));
   const banco = supabase(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY);
   const gateway = tichupay(env.TICHUPAY_API_KEY);
   const bancoVerificacao = supabase(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY, fetch, { verificacao: true });

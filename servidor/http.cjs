@@ -2,6 +2,8 @@
 
 const { createServer } = require("node:http");
 const { isIP } = require("node:net");
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
 const { ErroLoja, exigir, identificar, servico } = require("./pedidos.cjs");
 const { assinaturaValida, tichupay, supabase } = require("./integracoes.cjs");
 const { validarLojaPix } = require("../scripts/configurar.cjs");
@@ -43,8 +45,12 @@ function limitar() {
   };
 }
 
-function criarServidor({ pedidos, origem, segredo, ativo = false } = {}) {
+function criarServidor({ pedidos, origem, segredo, ativo = false, verificacao } = {}) {
   const verificarLimite = limitar();
+  const arquivos = new Map([
+    ["/conferir", ["verificar.html", "text/html"]],
+    ["/verificar.js", ["verificar.js", "text/javascript"]]
+  ]);
   return createServer(async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -62,8 +68,31 @@ function criarServidor({ pedidos, origem, segredo, ativo = false } = {}) {
         const bruto = await corpo(req);
         exigir(assinaturaValida(bruto, req.headers["x-webhook-signature"], segredo),
           "Assinatura inválida.", 401);
-        await pedidos.notificar(decodificar(bruto));
+        const evento = decodificar(bruto);
+        if (verificacao && typeof evento?.external_id === "string" && evento.external_id.startsWith("conf-")) {
+          await verificacao.notificar(evento);
+        } else {
+          await pedidos.notificar(evento);
+        }
         return enviar(200, { recebido: true });
+      }
+      if (verificacao && req.method === "GET" && arquivos.has(req.url)) {
+        const [nome, tipo] = arquivos.get(req.url);
+        res.setHeader("Content-Type", tipo + "; charset=utf-8");
+        res.setHeader("X-Robots-Tag", "noindex, nofollow");
+        res.setHeader("Referrer-Policy", "no-referrer");
+        res.setHeader("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
+        return res.end(readFileSync(join(__dirname, nome)));
+      }
+      if (verificacao && req.url === "/api/verificacao") {
+        const criar = req.method === "POST";
+        exigir(criar || req.method === "GET", "Método inválido.", 405);
+        exigir(!criar || !ativo, "Verificação encerrada.", 403);
+        exigir(!req.headers["transfer-encoding"] && !Number(req.headers["content-length"] || 0),
+          "A verificação não aceita parâmetros.");
+        verificarLimite(req, criar);
+        const id = identificar(req.headers.authorization).replace(/^natal-/, "conf-");
+        return enviar(200, await verificacao.conferir(id, criar));
       }
       exigir(req.url === "/api/pix", "Rota não encontrada.", 404);
       exigir(origem && req.headers.origin === origem, "Origem inválida.", 403);
@@ -101,7 +130,11 @@ function ambiente(env, loja) {
   if (ativo) validarLojaPix(loja);
   const banco = supabase(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY);
   const gateway = tichupay(env.TICHUPAY_API_KEY);
-  return { ativo, origem, segredo, pedidos: servico({ banco, gateway, faixas: loja.entregas }) };
+  const bancoVerificacao = supabase(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY, fetch, { verificacao: true });
+  return {
+    ativo, origem, segredo, pedidos: servico({ banco, gateway, faixas: loja.entregas }),
+    verificacao: servico({ banco: bancoVerificacao, gateway, verificacao: true })
+  };
 }
 
 if (require.main === module) {

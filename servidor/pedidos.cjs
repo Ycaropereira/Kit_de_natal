@@ -84,6 +84,11 @@ function validarPix(pedido, tx) {
 
 function resposta(pedido, tx) {
   const dados = { pedido: pedido.id, total: pedido.total_centavos, status: pedido.status };
+  if (pedido.id.startsWith("conf-")) {
+    dados.liquido = pedido.liquido_centavos ?? null;
+    dados.taxa = pedido.taxa_centavos ?? null;
+    dados.webhook = Boolean(pedido.webhook_em);
+  }
   if (pedido.status !== "pending") return dados;
   exigir(typeof tx.pix_copia_cola === "string" && tx.pix_copia_cola.length > 0 &&
     Number.isFinite(Date.parse(tx.expires_at)), "Pix incompleto. Tente novamente.", 502);
@@ -94,7 +99,9 @@ function resposta(pedido, tx) {
   };
 }
 
-function servico({ banco, gateway, faixas }) {
+function servico({ banco, gateway, faixas, verificacao = false }) {
+  const formato = verificacao ? /^conf-[0-9a-f]{32}$/ : /^natal-[0-9a-f]{32}$/;
+  const emCurso = new Map();
   async function sincronizar(pedido, tx) {
     validarPix(pedido, tx);
     if (pedido.status === tx.status && pedido.pix_id === tx.id) return pedido;
@@ -110,23 +117,42 @@ function servico({ banco, gateway, faixas }) {
     return resposta(await sincronizar(pedido, tx), tx);
   }
 
+  async function emitir(pedido) {
+    if (pedido.pix_id) return consultar(pedido);
+    let tx = await gateway.criar(pedido);
+    validarPix(pedido, tx);
+    // Em uma repetição o POST pode retornar um pagamento já concluído.
+    if (tx.status !== "pending") {
+      const anterior = tx;
+      tx = await gateway.consultar(anterior.id);
+      exigir(tx?.id === anterior.id, "Cobrança divergente.", 502);
+    }
+    return resposta(await sincronizar(pedido, tx), tx);
+  }
+
   return {
+    // Só o administrador reserva a referência. A mesma chave de idempotência
+    // vale mesmo após reiniciar o servidor. O navegador não define o preço.
+    async conferir(id, criar = false) {
+      exigir(verificacao && formato.test(id), "Link inválido.", 404);
+      const pedido = await banco.buscar(id);
+      exigir(pedido?.id === id && pedido.total_centavos === 100, "Link não autorizado.", 404);
+      if (pedido.pix_id) return consultar(pedido);
+      exigir(pedido.status === "pending" && Date.parse(pedido.autorizar_ate) > Date.now(),
+        "O prazo para gerar este Pix terminou.", 410);
+      if (!criar) return { status: "ready", total: 100 };
+      if (!emCurso.has(id)) emCurso.set(id, emitir(pedido).finally(() => emCurso.delete(id)));
+      return emCurso.get(id);
+    },
+
     async iniciar(id, entrada) {
+      exigir(!verificacao, "Operação indisponível.", 403);
       const novo = montarPedido(id, entrada, faixas);
       const pedido = await banco.reservar(novo);
       exigir(pedido && pedido.total_centavos === novo.total_centavos &&
         isDeepStrictEqual(pedido.dados, novo.dados),
         "Já existe outro pedido nesta sessão. Confira o Pix anterior.", 409);
-      if (pedido.pix_id) return consultar(pedido);
-      let tx = await gateway.criar(pedido);
-      validarPix(pedido, tx);
-      // Em uma repetição o POST pode retornar um pagamento já concluído.
-      if (tx.status !== "pending") {
-        const anterior = tx;
-        tx = await gateway.consultar(anterior.id);
-        exigir(tx?.id === anterior.id, "Cobrança divergente.", 502);
-      }
-      return resposta(await sincronizar(pedido, tx), tx);
+      return emitir(pedido);
     },
 
     async consultar(id) {
@@ -136,17 +162,21 @@ function servico({ banco, gateway, faixas }) {
     },
 
     async notificar(evento) {
-      if (evento?.event !== "payment.confirmed" || typeof evento.external_id !== "string" || !/^natal-[0-9a-f]{32}$/.test(evento.external_id)) return;
+      if (evento?.event !== "payment.confirmed" || typeof evento.external_id !== "string" || !formato.test(evento.external_id)) return;
       const pedido = await banco.buscar(evento.external_id);
       exigir(pedido, "Pedido ainda indisponível.", 503);
       exigir(evento.status === "paid" && mesmaCobranca(pedido, {
         id: evento.transaction_id, external_id: evento.external_id, amount: evento.amount
       }), "Evento divergente.", 422);
-      if (pedido.status === "paid") return;
+      if (pedido.status === "paid") {
+        if (verificacao) await banco.marcarWebhook(pedido);
+        return;
+      }
       // Confirmação independente. Um 503 permite nova tentativa em caso de atraso na API.
       const tx = await gateway.consultar(evento.transaction_id);
       exigir(tx?.status === "paid" && tx.id === evento.transaction_id, "Aguardando confirmação.", 503);
-      await sincronizar(pedido, tx);
+      const atualizado = await sincronizar(pedido, tx);
+      if (verificacao) await banco.marcarWebhook(atualizado);
     }
   };
 }

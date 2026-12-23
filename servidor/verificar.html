@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#213c32">
+<title>Pix de R$ 1,00 · Kit de Natal</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:#fbf7ef;color:#213c32;margin:0;font:1rem/1.45 system-ui,sans-serif}
+header{background:#213c32;color:#fbf7ef;text-align:center;padding:16px;font:700 1.3rem Georgia,serif}
+header span{color:#eeb854;padding-right:8px}
+main{margin:clamp(14px,4vh,44px) auto;width:min(450px,calc(100% - 24px));text-align:center;background:white;border:1px solid #e4dacb;padding:24px;border-radius:20px;box-shadow:0 12px 30px #3824130a}
+h1{font:700 2.6rem Georgia,serif;letter-spacing:-.03em;margin:0 0 8px}
+p{margin:0 0 12px}
+small,#aviso{font-size:.89rem;color:#665952}
+#estado{font-weight:700;font-size:1.09rem;margin-bottom:4px}
+.etiqueta{font-size:.83rem;letter-spacing:.12em;font-weight:700;text-transform:uppercase;color:#952231;margin-bottom:4px}
+#qr{display:block;width:min(218px,84%);height:auto;margin:6px auto;image-rendering:pixelated}
+#prazo{font-size:.9rem;color:#665952}
+button,input{width:100%;border-radius:10px;font:inherit;min-height:46px}
+button{background:#a32231;color:#fff;cursor:pointer;border:0;font-weight:650;padding:12px}
+button:hover{background:#841b28}
+button:disabled{opacity:.5}
+#consultar{background:transparent;color:#213c32;text-decoration:underline;text-underline-offset:4px}
+input{border:1px solid #d6cbbc;padding:9px;margin-bottom:9px;font:.91rem ui-monospace,monospace}
+#erro{color:#98202e;font-weight:600;margin:10px 0}
+#valorLiquido,#sinal{color:#215f40;margin:12px auto 6px;font-size:.96rem}
+#aviso{border-top:1px solid #e4dacb;padding-top:15px;margin:8px auto 0}
+@media(max-width:400px){main{padding:18px}header{padding:12px}h1{font-size:2.2rem}}
+</style>
+<script defer src="/verificar.js"></script>
+</head>
+<body>
+<header><span aria-hidden="true">✦</span> Kit de Natal</header>
+<main>
+<p class="etiqueta">Pix real · Verificação</p>
+<h1>R$ 1,00</h1>
+<p id="estado" role="status">Consultando a cobrança…</p>
+<p id="valorLiquido" hidden></p>
+<p id="sinal" hidden></p>
+<button id="gerar" hidden>Gerar Pix de R$ 1,00</button>
+<section id="pagar" hidden>
+<img id="qr" alt="QR Code Pix de R$ 1,00" width="218" height="218" hidden>
+<p id="prazo"></p>
+<input id="codigo" readonly aria-label="Pix Copia e Cola" autocomplete="off">
+<button id="copiar">Copiar código Pix</button>
+</section>
+<p id="erro" role="alert" hidden></p>
+<button id="consultar" hidden>Verificar pagamento</button>
+<p id="aviso">Cobrança única pela TichuPay, sem envio de produto. Confira o recebedor e o valor no banco antes de confirmar.</p>
+</main>
+</body>
+</html>

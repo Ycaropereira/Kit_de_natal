@@ -8,6 +8,11 @@ const pedidos = (() => {
     return valor.replace("-", "");
   }
 
+  function conferirRegiao(cep, uf) {
+    const limpo = limparCep(cep);
+    return Boolean(limpo) && limpo >= "01000000" && ((limpo < "20000000") === (uf === "SP"));
+  }
+
   function formatarCep(cep) {
     return cep.slice(0, 5) + "-" + cep.slice(5);
   }
@@ -72,7 +77,7 @@ const pedidos = (() => {
     return { ...resumo, entrega, destino: destino.href };
   }
 
-  return { precos, limparCep, formatarCep, consultarEntrega, resumir, prepararCheckout };
+  return { precos, conferirRegiao, limparCep, formatarCep, consultarEntrega, resumir, prepararCheckout };
 })();
 
 if (typeof module !== "undefined" && module.exports) {

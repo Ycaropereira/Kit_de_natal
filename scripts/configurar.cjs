@@ -4,12 +4,27 @@ function exigir(condicao, mensagem) {
   if (!condicao) throw new Error(mensagem);
 }
 
+function validarCnpj(valor) {
+  const doc = String(valor).toUpperCase().replace(/[.\/ -]/g, "");
+  if (!/^[A-Z0-9]{12}[0-9]{2}$/.test(doc) || new Set(doc).size === 1) return false;
+  for (const tamanho of [12, 13]) {
+    let soma = 0;
+    for (let i = 0; i < tamanho; i++) {
+      soma += (doc.charCodeAt(i) - 48) * ((tamanho - i - 1) % 8 + 2);
+    }
+    const resto = soma % 11;
+    if (Number(doc[tamanho]) !== (resto < 2 ? 0 : 11 - resto)) return false;
+  }
+  return true;
+}
+
 function validarDados(dados) {
   for (const id of ["razao-social", "cnpj", "endereco", "email", "whatsapp"]) {
     exigir(dados.empresa[id]?.trim(), "Preencha o campo da empresa " + id);
   }
   exigir(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.empresa.email), "Confira o e-mail de atendimento.");
   exigir(/^55\d{10,11}$/.test(dados.empresa.whatsapp.replace(/\D/g, "")), "Inclua o código 55 e o DDD no WhatsApp.");
+  exigir(validarCnpj(dados.empresa.cnpj), "Confira os dígitos do CNPJ da empresa.");
   for (const politica of ["entrega", "trocas", "privacidade"]) {
     exigir(dados.politicas[politica]?.trim(), "Preencha a política de " + politica);
   }
@@ -64,7 +79,9 @@ function validarLojaPix(dados) {
 }
 
 function configurar(dados, previa, ambiente) {
-  const producao = ambiente.VERCEL_ENV === "production";
+  const producao = ambiente.VERCEL_ENV
+    ? ambiente.VERCEL_ENV === "production"
+    : ambiente.LOJA_PUBLICA === "sim";
   const vender = producao && ambiente.CHECKOUT_VALIDADO === "sim";
   if (vender) {
     const config = { ...dados, modo: "venda", amostras: false, freteExemplo: false };
@@ -91,10 +108,13 @@ function configurar(dados, previa, ambiente) {
     config.freteExemplo = false;
   }
   if (producao) {
+    // A vitrine pública permite montar o carrinho e consultar o frete,
+    // sem pedir dados pessoais ou mostrar uma aprovação fictícia.
+    config.vitrine = true;
     config.amostras = false;
     config.avaliacoes = [];
   }
   return config;
 }
 
-module.exports = { configurar, validarFretes, validarLojaPix };
+module.exports = { configurar, validarFretes, validarLojaPix, validarCnpj };

@@ -19,7 +19,7 @@ function dadosTeste() {
   const dados = structuredClone(modelo);
   dados.empresa = {
     "razao-social": "Empresa de teste",
-    cnpj: "Apenas para testes",
+    cnpj: "12.ABC.345/01DE-35",
     endereco: "Endereço de teste",
     email: "loja@example.invalid",
     whatsapp: "+55 11 90000-0000"
@@ -47,8 +47,8 @@ for (const cenario of cenarios) {
     assert.equal(resumo.frete, cenario.estrela ? 0 : 1490);
     const simulado = pedidos.prepararCheckout(cenario, cotacao, previa);
     assert.deepEqual(simulado, { ...resumo, destino: null, entrega: cotacao });
-    assert.equal(simulado.entrega.minimo, 2);
-    assert.equal(simulado.entrega.maximo, 4);
+    assert.equal(simulado.entrega.minimo, 1);
+    assert.equal(simulado.entrega.maximo, 1);
   });
 
   test("Destino hospedado da oferta " + cenario.oferta, () => {
@@ -114,4 +114,20 @@ test("Recusa faixas sobrepostas, fretes inválidos, URL divergente e preço inco
   const precoErrado = dadosTeste();
   precoErrado.checkouts.kit.centavos = 1;
   assert.throws(() => configurar(precoErrado, previa, ativacao), /indisponível/);
+});
+
+test("Build público no Render exige liberação, dados da loja e CNPJ com dígitos válidos", () => {
+  const { validarCnpj } = require("../scripts/configurar.cjs");
+  assert.equal(validarCnpj("00.000.000/0000-00"), false);
+  assert.equal(validarCnpj("12.ABC.345/01DE-35"), true);
+  assert.equal(validarCnpj("12.ABC.345/01DE-36"), false);
+  const loja = dadosTeste();
+  const env = { LOJA_PUBLICA:"sim", CHECKOUT_VALIDADO:"sim" };
+  const demo = configurar(loja, previa, { LOJA_PUBLICA:"sim" });
+  assert.equal(demo.modo,"demonstracao");
+  assert.equal(demo.avaliacoes.length,0);
+  assert.equal(configurar(loja, previa, env).modo,"venda");
+  loja.empresa.cnpj = "00.000.000/0000-00";
+  assert.throws(() => configurar(loja, previa, env), /CNPJ/);
+  assert.equal(configurar(loja, previa, {...env,VERCEL_ENV:"preview"}).modo,"demonstracao");
 });

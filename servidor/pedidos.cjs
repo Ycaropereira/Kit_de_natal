@@ -2,7 +2,7 @@
 
 const { createHash } = require("node:crypto");
 const { isDeepStrictEqual } = require("node:util");
-const { consultarEntrega, resumir } = require("../public/regras.js");
+const { consultarEntrega, conferirRegiao, resumir } = require("../public/regras.js");
 
 class ErroLoja extends Error {
   constructor(status, mensagem) {
@@ -62,6 +62,7 @@ function montarPedido(id, entrada, faixas) {
   };
   const ufs = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO";
   exigir(ufs.split(" ").includes(destino.uf), "Confira a sigla do estado.");
+  exigir(conferirRegiao(entrega.cep, destino.uf), "O CEP e a UF indicam regiões de entrega diferentes.");
   return {
     id, total_centavos: resumo.total,
     dados: {

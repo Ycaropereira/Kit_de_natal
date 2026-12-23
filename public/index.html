@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="robots" content="noindex,nofollow">
   <meta name="description" content="Kit de Natal por R$ 149,00 com árvore de 1,50 m, guirlanda e pisca-pisca. Consulte o frete e o prazo pelo CEP.">
   <meta property="og:locale" content="pt_BR">
@@ -79,6 +80,10 @@
         <p>Informe seu CEP em “Consultar frete e prazo” ou no carrinho. O prazo também aparece quando o frete é grátis.</p>
       </details>
       <details>
+        <summary>Como funciona o pagamento por Pix?</summary>
+        <p>Revise o endereço e o valor antes de gerar o Pix. Escaneie o QR Code ou copie o código no aplicativo do banco. Confira o valor e o recebedor antes de confirmar. A confirmação aparece aqui e inclui o número do pedido.</p>
+      </details>
+      <details>
         <summary>Como falo com a loja sobre meu pedido?</summary>
         <p>Use o e-mail ou o WhatsApp na seção de <a href="#atendimento">atendimento</a>. Tenha em mãos o número do pedido.</p>
       </details>
@@ -91,7 +96,7 @@
         <h2 id="dados">Identificação da loja</h2>
         <dl>
           <div><dt>Razão social</dt><dd id="razao-social">A preencher</dd></div>
-          <div><dt>CNPJ</dt><dd id="cnpj">A preencher</dd></div>
+          <div><dt>CNPJ</dt><dd id="cnpj">A confirmar</dd></div>
           <div><dt>Endereço</dt><dd id="endereco">A preencher</dd></div>
         </dl>
       </section>
@@ -227,6 +232,7 @@
       </div>
       <div class="line total"><strong>Total no Pix</strong><output id="total-checkout"></output></div>
       <p class="erro" id="erro-pix" role="alert" hidden></p>
+      <p id="processamento" class="prazo" role="status" hidden></p>
       <button class="primary" type="button" id="finalizar">Simular Pix</button>
       <button class="secondary" type="button" id="editar-entrega">Editar dados de entrega</button>
       <button class="sec-link" type="button" id="editar-itens">Rever carrinho</button>

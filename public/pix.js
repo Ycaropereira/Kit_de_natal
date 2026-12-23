@@ -65,6 +65,11 @@ const pixCheckout = (() => {
       return;
     }
     const { cep, minimo, maximo } = checkout.entrega;
+    if (!demonstracao && !pedidos.conferirRegiao(cep, endereco.uf)) {
+      erro("erro-dados", "O CEP e a UF indicam regiões de entrega diferentes. Confira os dois campos.");
+      form.elements.uf.focus();
+      return;
+    }
     const novo = { ...escolhas(), cliente, endereco, cep, minimo, maximo, total: checkout.total, frete: checkout.frete };
     if (JSON.stringify(pedido) !== JSON.stringify(novo)) sessao(null);
     pedido = novo;
@@ -112,7 +117,7 @@ const pixCheckout = (() => {
   async function requisicao(criar) {
     const opcoes = {
       method: criar ? "POST" : "GET", headers: { Authorization: "Bearer " + token },
-      credentials: "omit", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(30000)
+      credentials: "omit", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(90000)
     };
     if (criar) {
       opcoes.headers["Content-Type"] = "application/json";
@@ -215,6 +220,11 @@ const pixCheckout = (() => {
     ocupar(true);
     erro("erro-pix");
     porId("finalizar").textContent = "Gerando Pix…";
+    const aviso = porId("processamento");
+    const espera = setTimeout(() => {
+      aviso.textContent = "A primeira conexão pode levar cerca de um minuto. Aguarde nesta tela para receber o mesmo Pix.";
+      aviso.hidden = false;
+    }, 5000);
     try {
       const dados = await requisicao(true);
       sessao(token);
@@ -225,6 +235,8 @@ const pixCheckout = (() => {
       if (e.status >= 400 && e.status < 500 && e.status !== 409) sessao(null);
       erro("erro-pix", e.aviso || "Não conseguimos gerar o Pix. Tente novamente com o mesmo pedido.");
     } finally {
+      clearTimeout(espera);
+      aviso.hidden = true;
       ocupar(false);
       porId("finalizar").textContent = "Gerar Pix";
     }
@@ -251,6 +263,9 @@ const pixCheckout = (() => {
   porId("rever-pix").addEventListener("click", revisar);
   dialogo.addEventListener("cancel", e => { if (ocupado) e.preventDefault(); });
   dialogo.addEventListener("close", parar);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && pendente && !ocupado) atualizar();
+  });
   if (pendente) retomar();
   return { entrega, retomar };
 })();

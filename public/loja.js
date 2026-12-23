@@ -158,6 +158,7 @@ function incluirLinha(nome, valor) {
 }
 
 function continuar() {
+  if (loja.vitrine) return;
   if (!cotacao || pedidos.limparCep(campoCep.value) !== cotacao.cep) {
     calcularFrete();
     if (!cotacao) campoCep.focus();
@@ -187,6 +188,12 @@ function revisar() {
   abrirEtapa("checkout", "Resumo do pedido");
 }
 
+if (loja.vitrine) {
+  porId("aviso-previa").textContent = "Prévia da loja · Vendas ainda não abertas";
+  porId("continuar").textContent = "Vendas ainda não abertas";
+  porId("continuar").disabled = true;
+  document.querySelectorAll("[data-buy]").forEach(botao => { botao.textContent = "Montar kit por R$ 149"; });
+}
 porId("aviso-previa").hidden = !demonstracao;
 porId("dica-cep").hidden = !loja.freteExemplo;
 configurarRodape();

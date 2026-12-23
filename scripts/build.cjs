@@ -33,6 +33,12 @@ for (const imagem of imagens) {
 const script = "globalThis.configuracaoLoja = " + JSON.stringify(configuracao, null, 2) + ";\n";
 fs.writeFileSync(path.join(saida, "configuracao.js"), script);
 let html = fs.readFileSync(path.join(entrada, "index.html"), "utf8");
+if (process.env.LOJA_PUBLICA === "sim") {
+  const cabecalhos = require("../vercel.json").headers[0].headers;
+  const csp = cabecalhos.find(h => h.key === "Content-Security-Policy").value
+    .split("; ").filter(regra => !regra.startsWith("frame-ancestors")).join("; ");
+  html = html.replace("<head>", '<head>\n  <meta http-equiv="Content-Security-Policy" content="' + csp + '">');
+}
 if (venda) {
   html = html.replace('<meta name="robots" content="noindex,nofollow">', "")
     .replace('id="aviso-previa"', 'id="aviso-previa" hidden');

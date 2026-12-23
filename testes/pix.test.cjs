@@ -22,7 +22,7 @@ const dados = {
 const entrada = {
   cliente: dados, cep: "01001-000", bolas: false, estrela: false,
   endereco: { rua: "Rua Exemplo", numero: "123", bairro: "Centro", cidade: "São Paulo", uf: "SP" },
-  minimo: 2, maximo: 4, frete: 1490, total: 16390
+  minimo: 1, maximo: 1, frete: 1490, total: 16390
 };
 
 function assinatura(corpo, t = Math.floor(Date.now() / 1000)) {
@@ -100,14 +100,14 @@ for (const [bolas, estrela, total] of [[false,false,16390],[true,false,20380],[f
     assert.equal(s.chamadas[0].external_id, id);
     assert.equal(s.chamadas[0].cliente, undefined);
     assert.equal(s.linhas.get(id).dados.frete, pedido.frete);
-    assert.equal(s.linhas.get(id).dados.maximo, 4);
+    assert.equal(s.linhas.get(id).dados.maximo, 1);
     assert.equal(JSON.stringify(resposta).includes(dados.email), false);
   });
 }
 
 test("Bloqueia total, frete, prazo, CEP, endereço ou opcionais alterados", async () => {
   const s = simular();
-  for (const mudanca of [{ total: 1 }, { frete: 0 }, { maximo: 8 }, { cep: "00000-000" },
+  for (const mudanca of [{ total: 1 }, { frete: 0 }, { maximo: 8 }, { cep: "00000-000" }, { endereco: { ...entrada.endereco, uf: "RJ" } },
     { bolas: "false" }, { estrela: 1 }, { endereco: {} }, { cliente: { ...dados, telefone: "abc" } }]) {
     await assert.rejects(s.pedidos.iniciar(id, { ...entrada, ...mudanca }));
   }
@@ -209,7 +209,7 @@ test("Render e Vercel iniciam fechados e exigem dados reais e configuração par
   const env = { VERCEL_ENV: "production", CHECKOUT_VALIDADO: "sim" };
   assert.throws(() => configurar(loja, previa, env), /empresa/);
   const completa = { ...loja, apiPix: "", entregas: previa.entregas,
-    empresa: { "razao-social": "Loja Teste", cnpj: "Exemplo", endereco: "Exemplo", email: dados.email, whatsapp: "+5511900000000" },
+    empresa: { "razao-social": "Loja Teste", cnpj: "12.ABC.345/01DE-35", endereco: "Exemplo", email: dados.email, whatsapp: "+5511900000000" },
     politicas: { entrega: "Exemplo", trocas: "Exemplo", privacidade: "Exemplo" } };
   assert.throws(() => configurar(completa, previa, env), /HTTPS/);
   completa.apiPix = "https://backend.example.invalid";
@@ -233,4 +233,24 @@ test("Sem ativação o servidor não inicia cobrança mesmo que os serviços est
   });
   assert.equal(resp.status, 503);
   assert.equal(s.chamadas.length, 0);
+});
+
+test("Tabela comercial por CEP, oito totais e prazos recalculados no servidor", async () => {
+  const { prepararCheckout, consultarEntrega } = require("../public/regras.js");
+  assert.deepEqual(loja.entregas, previa.entregas);
+  const config = { ...loja, modo: "venda" };
+  for (const [cep, uf, frete, dias] of [["01310100","SP",1490,1],["20040002","RJ",2490,2]]) {
+    const entrega = consultarEntrega(cep, loja.entregas);
+    for (const [bolas, estrela, base] of [[false,false,14900],[true,false,18890],[false,true,17890],[true,true,21880]]) {
+      const preco = prepararCheckout({bolas,estrela}, entrega, config);
+      const esperado = base + (estrela ? 0 : frete);
+      assert.equal(preco.total,esperado);
+      assert.equal(preco.entrega.minimo,dias);
+      assert.equal(preco.entrega.maximo,dias);
+      const s = simular();
+      await s.pedidos.iniciar(id, {...entrada, cep, endereco:{...entrada.endereco,uf}, bolas, estrela,
+        minimo:dias, maximo:dias, frete:estrela ? 0 : frete, total:preco.total});
+      assert.equal(s.chamadas[0].amount,esperado/100);
+    }
+  }
 });

@@ -24,7 +24,7 @@ function validarDados(dados) {
   }
   exigir(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.empresa.email), "Confira o e-mail de atendimento.");
   exigir(/^55\d{10,11}$/.test(dados.empresa.whatsapp.replace(/\D/g, "")), "Inclua o código 55 e o DDD no WhatsApp.");
-  exigir(validarCnpj(dados.empresa.cnpj), "Confira os dígitos do CNPJ da empresa.");
+
   for (const politica of ["entrega", "trocas", "privacidade"]) {
     exigir(dados.politicas[politica]?.trim(), "Preencha a política de " + politica);
   }

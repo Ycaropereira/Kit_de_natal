@@ -200,6 +200,14 @@ function revisar() {
 if (loja.vitrine) {
   porId("dados").textContent = "Cadastro em confirmação";
   if (!loja.empresa.cnpj) porId("cnpj").parentElement.hidden = true;
+  if (!loja.empresa["razao-social"]) {
+    porId("razao-social").closest("dl").hidden = true;
+    porId("dados").after(elemento("p", "Vendas suspensas até a confirmação dos dados do vendedor."));
+  }
+  if (!loja.empresa.email && !loja.empresa.whatsapp) {
+    porId("email").closest("dl").hidden = true;
+    porId("atendimento").textContent = "Políticas da loja";
+  }
   porId("aviso-previa").textContent = "Compras temporariamente indisponíveis";
   porId("continuar").textContent = "Vendas ainda não abertas";
   porId("continuar").disabled = true;

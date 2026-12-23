@@ -1,10 +1,10 @@
 {
   "empresa": {
-    "razao-social": "NEXUS TECNOLOGIA E SERVICOS LTDA",
+    "razao-social": "",
     "cnpj": "",
-    "endereco": "Av. Paulista, 1250, Conjunto 42, Bela Vista, São Paulo – SP, CEP 01310-100",
-    "email": "suporte@nexusdigitalstore.com.br",
-    "whatsapp": "+55 (11) 98241-0577"
+    "endereco": "",
+    "email": "",
+    "whatsapp": ""
   },
   "politicas": {
     "entrega": "Consulte o frete pelo CEP antes do pagamento. Os pedidos saem de São Paulo (SP). O prazo total, contado a partir da confirmação do Pix, é de 1 dia útil no estado de São Paulo, com frete de R$ 14,90, e de 2 dias úteis nos demais estados e no Distrito Federal, com frete de R$ 24,90. Fins de semana e feriados não entram na contagem.\n\nCom a estrela dourada, o frete de todo o pedido é grátis e o prazo é o mesmo. Se você remover a estrela antes de pagar, a tarifa do seu CEP volta ao resumo.\n\nConfira o endereço antes de gerar o Pix. Para acompanhar a entrega ou informar um atraso, envie o número do pedido ao atendimento por e-mail ou WhatsApp.",

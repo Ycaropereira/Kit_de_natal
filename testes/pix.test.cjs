@@ -203,18 +203,42 @@ test("Servidor HTTP exige origem, token e assinatura e recebe nova tentativa ap�
   assert.equal((await fetch(rota, { headers: { ...headers, authorization: novoToken() } })).status, 404);
 });
 
-test("Render e Vercel iniciam fechados e exigem dados reais e configuração para venda", () => {
-  assert.equal(ambiente({}, loja).ativo, false);
-  assert.throws(() => ambiente({ PIX_ATIVO: "sim" }, loja), /incompleta/);
+function lojaDeTeste() {
+  return {
+    empresa: {
+      "razao-social": "Loja Teste", cnpj: "12.ABC.345/01DE-35",
+      endereco: "Endereço de teste", email: dados.email, whatsapp: "+5511900000000"
+    },
+    politicas: { entrega: "Exemplo", trocas: "Exemplo", privacidade: "Exemplo" },
+    avaliacoes: [], entregas: previa.entregas,
+    pagamento: "tichupay", ofertaEstrela: "carrinho", apiPix: "https://backend.example.invalid"
+  };
+}
+
+test("A loja inicia fechada e exige configuração completa e HTTPS para venda", () => {
+  const completa = lojaDeTeste();
+  assert.equal(ambiente({}, completa).ativo, false);
+  assert.throws(() => ambiente({ PIX_ATIVO: "sim" }, completa), /incompleta/);
   const env = { VERCEL_ENV: "production", CHECKOUT_VALIDADO: "sim" };
-  // loja.json completo libera venda; empresa vazia ainda bloqueia
-  assert.equal(configurar(loja, previa, env).modo, "venda");
-  assert.throws(() => configurar({ ...loja, empresa: {} }, previa, env), /empresa/);
-  const completa = { ...loja, apiPix: "http://backend.example.invalid", entregas: previa.entregas };
-  assert.throws(() => configurar(completa, previa, env), /HTTPS/);
-  completa.apiPix = "https://backend.example.invalid";
+  assert.throws(() => configurar({ ...completa, empresa: {} }, previa, env), /empresa/);
+  const insegura = { ...completa, apiPix: "http://backend.example.invalid" };
+  assert.throws(() => configurar(insegura, previa, env), /HTTPS/);
   assert.equal(configurar(completa, previa, env).modo, "venda");
   assert.equal(configurar(completa, previa, { ...env, VERCEL_ENV: "preview" }).modo, "demonstracao");
+});
+
+test("CNPJ vazio impede venda na Vercel e no Render e impede o início do Pix ativo", () => {
+  const incompleta = lojaDeTeste();
+  incompleta.empresa.cnpj = "";
+  for (const env of [{ VERCEL_ENV: "production" }, { LOJA_PUBLICA: "sim" }]) {
+    assert.throws(() => configurar(incompleta, previa, { ...env, CHECKOUT_VALIDADO: "sim" }), /cnpj/i);
+    assert.equal(configurar(incompleta, previa, env).modo, "demonstracao");
+  }
+  const servidor = {
+    PIX_ATIVO: "sim", LOJA_ORIGIN: origem, TICHUPAY_WEBHOOK_SECRET: segredo,
+    TICHUPAY_API_KEY: "teste", SUPABASE_URL: "https://banco.example.invalid", SUPABASE_SECRET_KEY: "teste"
+  };
+  assert.throws(() => ambiente(servidor, incompleta), /cnpj/i);
 });
 
 test("Sem ativação o servidor não inicia cobrança mesmo que os serviços estejam configurados", async t => {

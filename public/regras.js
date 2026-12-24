@@ -1,6 +1,6 @@
 // O mesmo cálculo roda na prévia do navegador, no build e nos testes.
 const pedidos = (() => {
-  const precos = Object.freeze({ kit: 14900, bolas: 3990, estrela: 2990 });
+  const precos = Object.freeze({ kit: 9900, bolas: 3990, estrela: 2990 });
 
   function limparCep(texto) {
     const valor = String(texto).trim();

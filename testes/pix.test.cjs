@@ -215,10 +215,11 @@ test("Render e Vercel iniciam fechados e exigem dados reais e configuração par
   assert.equal(ambiente({}, loja).ativo, false);
   assert.throws(() => ambiente({ PIX_ATIVO: "sim" }, loja), /incompleta/);
   const env = { VERCEL_ENV: "production", CHECKOUT_VALIDADO: "sim" };
-  assert.throws(() => configurar(loja, previa, env), /empresa/);
-  const completa = { ...loja, apiPix: "", entregas: previa.entregas,
-    empresa: { "razao-social": "Loja Teste", cnpj: "12.ABC.345/01DE-35", endereco: "Exemplo", email: dados.email, whatsapp: "+5511900000000" },
-    politicas: { entrega: "Exemplo", trocas: "Exemplo", privacidade: "Exemplo" } };
+  // loja.json agora tem empresa preenchida → deve liberar venda
+  assert.equal(configurar(loja, previa, env).modo, "venda");
+  // Empresa vazia ainda deve bloquear
+  assert.throws(() => configurar({ ...loja, empresa: {} }, previa, env), /empresa/);
+  const completa = { ...loja, apiPix: "http://backend.example.invalid", entregas: previa.entregas };
   assert.throws(() => configurar(completa, previa, env), /HTTPS/);
   completa.apiPix = "https://backend.example.invalid";
   assert.equal(configurar(completa, previa, env).modo, "venda");

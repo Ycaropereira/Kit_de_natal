@@ -11,22 +11,22 @@
     "trocas": "Você pode desistir da compra em até 7 dias corridos a partir do recebimento do kit. Solicite a devolução por e-mail ou WhatsApp, informe o número do pedido e aguarde as instruções de envio sem custo. O reembolso integral inclui o frete pago.\n\nPara comunicar defeito, avaria ou item incorreto, informe o número do pedido e descreva o que aconteceu. Se possível, envie fotos para facilitar a análise. Seus direitos de garantia legal continuam valendo.",
     "privacidade": "A loja usa seu nome, telefone, e-mail, endereço, itens e valores para atender ao pedido, processar o pagamento, entregar os produtos e prestar suporte. A identificação do responsável e os canais de contato estão no rodapé.\n\nUsamos o Render para processar as solicitações e o Supabase para armazenar os pedidos. A TichuPay recebe o valor, uma referência e a descrição para gerar e confirmar o Pix. Compartilhamos os dados de entrega necessários com o responsável pelo transporte.\n\nO navegador guarda uma referência temporária na aba para recuperar o Pix pendente. Os registros do pedido são mantidos para atendimento, obrigações legais e exercício de direitos. Para solicitar acesso, correção ou exclusão de dados nos casos aplicáveis, fale com a loja pelo e-mail indicado no rodapé."
   },
-  "entregas": [
-    {
-      "inicio": "01000000",
-      "fim": "19999999",
-      "centavos": 1490,
-      "minimo": 1,
-      "maximo": 1
-    },
-    {
-      "inicio": "20000000",
-      "fim": "99999999",
-      "centavos": 2490,
-      "minimo": 2,
-      "maximo": 2
-    }
-  ],
+"entregas": [
+  {
+    "inicio": "01000000",
+    "fim": "19999999",
+    "centavos": 0,
+    "minimo": 1,
+    "maximo": 1
+  },
+  {
+    "inicio": "20000000",
+    "fim": "99999999",
+    "centavos": 0,
+    "minimo": 2,
+    "maximo": 2
+  }
+],
   "avaliacoes": [],
   "pagamento": "tichupay",
   "apiPix": "https://kit-de-natal-pix.onrender.com",

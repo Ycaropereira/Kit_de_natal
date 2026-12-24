@@ -10,23 +10,9 @@ function tempoAteNatal(agora) {
 }
 
 function montarFaixa() {
-  const faixa = document.getElementById("campanha");
-  const slides = [...faixa.querySelectorAll(".chamada")];
   const relogio = document.getElementById("ate-natal");
   const numeros = [...relogio.querySelectorAll("b")];
-  const alternar = document.getElementById("alternar-chamadas");
-  const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let pausado = reduzir.matches;
-  let atual = 0;
-  let proxima;
   let pulso;
-
-  function exibir(posicao) {
-    atual = (posicao + slides.length) % slides.length;
-    slides.forEach((slide, i) => { slide.hidden = i !== atual; });
-    clearTimeout(proxima);
-    if (!pausado && !document.hidden) proxima = setTimeout(() => exibir(atual + 1), 5500);
-  }
 
   function atualizarRelogio() {
     clearTimeout(pulso);
@@ -40,18 +26,7 @@ function montarFaixa() {
     if (!document.hidden) pulso = setTimeout(atualizarRelogio, 1010 - agora % 1000);
   }
 
-  function pausar(valor) {
-    pausado = valor;
-    alternar.setAttribute("aria-label", valor ? "Retomar mensagens" : "Pausar mensagens");
-    alternar.dataset.pausado = String(valor);
-    exibir(atual);
-  }
-  document.getElementById("chamada-anterior").onclick = () => exibir(atual - 1);
-  document.getElementById("proxima-chamada").onclick = () => exibir(atual + 1);
-  alternar.onclick = () => pausar(!pausado);
-  document.addEventListener("visibilitychange", () => { exibir(atual); atualizarRelogio(); });
-  reduzir.addEventListener?.("change", e => pausar(e.matches));
-  pausar(pausado);
+  document.addEventListener("visibilitychange", atualizarRelogio);
   atualizarRelogio();
 }
 if (typeof document !== "undefined") montarFaixa();

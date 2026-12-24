@@ -22,7 +22,7 @@ const dados = {
 const entrada = {
   cliente: dados, cep: "01001-000", bolas: false, estrela: false,
   endereco: { rua: "Rua Exemplo", numero: "123", bairro: "Centro", cidade: "São Paulo", uf: "SP" },
-  minimo: 1, maximo: 1, frete: 1490, total: 16390
+  minimo: 1, maximo: 1, frete: 1490, total: 11390
 };
 
 function assinatura(corpo, t = Math.floor(Date.now() / 1000)) {
@@ -88,20 +88,28 @@ function simular() {
   return { banco, pedidos, pix, chamadas, linhas, evento, confirmacoes: () => confirmacoes };
 }
 
-for (const [bolas, estrela, total] of [[false,false,16390],[true,false,20380],[false,true,17890],[true,true,21880]]) {
-  test("Pix de " + total + " centavos envia o valor em reais após recalcular o frete", async () => {
+test("Pix do kit envia o valor em reais após recalcular o frete", async () => {
+  const s = simular();
+  const resposta = await s.pedidos.iniciar(id, entrada);
+  assert.equal(resposta.total, 11390);
+  assert.equal(resposta.status, "pending");
+  assert.equal(resposta.qr, "data:image/png;base64,YWJj");
+  assert.equal(s.chamadas[0].amount, 113.90);
+  assert.equal(s.chamadas[0].external_id, id);
+  assert.equal(s.chamadas[0].cliente, undefined);
+  assert.equal(s.linhas.get(id).dados.frete, entrada.frete);
+  assert.equal(s.linhas.get(id).dados.maximo, 1);
+  assert.deepEqual(s.linhas.get(id).dados.itens, [{ nome: "Kit de Natal completo", valor: 9900 }]);
+  assert.equal(JSON.stringify(resposta).includes(dados.email), false);
+});
+
+for (const [bolas, estrela, total] of [[true,false,20380],[false,true,17890],[true,true,21880]]) {
+  test("Recusa pedido antigo com adicionais de " + total + " centavos antes de gerar Pix", async () => {
     const s = simular();
     const pedido = { ...entrada, bolas, estrela, total, frete: estrela ? 0 : 1490 };
-    const resposta = await s.pedidos.iniciar(id, pedido);
-    assert.equal(resposta.total, total);
-    assert.equal(resposta.status, "pending");
-    assert.equal(resposta.qr, "data:image/png;base64,YWJj");
-    assert.equal(s.chamadas[0].amount, total / 100);
-    assert.equal(s.chamadas[0].external_id, id);
-    assert.equal(s.chamadas[0].cliente, undefined);
-    assert.equal(s.linhas.get(id).dados.frete, pedido.frete);
-    assert.equal(s.linhas.get(id).dados.maximo, 1);
-    assert.equal(JSON.stringify(resposta).includes(dados.email), false);
+    await assert.rejects(s.pedidos.iniciar(id, pedido), /adicionais/);
+    assert.equal(s.chamadas.length, 0);
+    assert.equal(s.linhas.size, 0);
   });
 }
 
@@ -127,7 +135,7 @@ test("Dois cliques e notificações concorrentes geram apenas um pedido e uma co
   await s.pedidos.notificar(ev);
   await s.banco.registrar({ id }, { id: ev.transaction_id, status: "pending" });
   assert.equal(s.confirmacoes(), 1);
-  assert.deepEqual(await s.pedidos.consultar(id), { pedido: id, total: 16390, status: "paid" });
+  assert.deepEqual(await s.pedidos.consultar(id), { pedido: id, total: 11390, status: "paid" });
 });
 
 test("O evento sozinho não basta e a consulta compara valor bruto e identificadores", async () => {
@@ -155,7 +163,7 @@ test("Pix vencido ou cancelado não exibe código e não marca o pedido pago", a
     const s = simular();
     await s.pedidos.iniciar(id, entrada);
     s.pix.get(id).status = status;
-    assert.deepEqual(await s.pedidos.consultar(id), { pedido: id, total: 16390, status });
+    assert.deepEqual(await s.pedidos.consultar(id), { pedido: id, total: 11390, status });
     assert.equal(s.confirmacoes(), 0);
   }
 });
@@ -235,22 +243,20 @@ test("Sem ativação o servidor não inicia cobrança mesmo que os serviços est
   assert.equal(s.chamadas.length, 0);
 });
 
-test("Tabela comercial por CEP, oito totais e prazos recalculados no servidor", async () => {
+test("Tabela comercial por CEP, totais e prazos recalculados no servidor", async () => {
   const { prepararCheckout, consultarEntrega } = require("../public/regras.js");
   assert.deepEqual(loja.entregas, previa.entregas);
   const config = { ...loja, modo: "venda" };
   for (const [cep, uf, frete, dias] of [["01310100","SP",1490,1],["20040002","RJ",2490,2]]) {
     const entrega = consultarEntrega(cep, loja.entregas);
-    for (const [bolas, estrela, base] of [[false,false,14900],[true,false,18890],[false,true,17890],[true,true,21880]]) {
-      const preco = prepararCheckout({bolas,estrela}, entrega, config);
-      const esperado = base + (estrela ? 0 : frete);
-      assert.equal(preco.total,esperado);
-      assert.equal(preco.entrega.minimo,dias);
-      assert.equal(preco.entrega.maximo,dias);
-      const s = simular();
-      await s.pedidos.iniciar(id, {...entrada, cep, endereco:{...entrada.endereco,uf}, bolas, estrela,
-        minimo:dias, maximo:dias, frete:estrela ? 0 : frete, total:preco.total});
-      assert.equal(s.chamadas[0].amount,esperado/100);
-    }
+    const preco = prepararCheckout(entrega, config);
+    const esperado = 9900 + frete;
+    assert.equal(preco.total, esperado);
+    assert.equal(preco.entrega.minimo, dias);
+    assert.equal(preco.entrega.maximo, dias);
+    const s = simular();
+    await s.pedidos.iniciar(id, { ...entrada, cep, endereco: { ...entrada.endereco, uf },
+      minimo: dias, maximo: dias, frete, total: preco.total });
+    assert.equal(s.chamadas[0].amount, esperado / 100);
   }
 });

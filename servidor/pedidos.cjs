@@ -30,7 +30,8 @@ function texto(valor, min, max) {
 }
 
 function montarPedido(id, entrada, faixas) {
-  exigir(entrada && typeof entrada.bolas === "boolean" && typeof entrada.estrela === "boolean");
+  exigir(entrada && entrada.bolas === false && entrada.estrela === false,
+    "Os adicionais não estão mais disponíveis. Atualize a página e confira o carrinho.");
   exigir(typeof entrada.cep === "string");
   let entrega;
   try {
@@ -39,7 +40,7 @@ function montarPedido(id, entrada, faixas) {
     throw new ErroLoja(400, "Confira o CEP e a disponibilidade de entrega.");
   }
   const { bolas, estrela, cliente, endereco } = entrada;
-  const resumo = resumir({ bolas, estrela }, entrega);
+  const resumo = resumir(entrega);
   exigir(entrada.total === resumo.total && entrada.frete === resumo.frete &&
     entrada.minimo === entrega.minimo && entrada.maximo === entrega.maximo,
     "O valor ou prazo mudou. Atualize a página e confira o carrinho.", 409);

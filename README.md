@@ -7,18 +7,11 @@ Site para venda de kit de natal
 
 Clone o repositório ou baixe o ZIP em **Code → Download ZIP** e extraia todos os arquivos. Abra a pasta do projeto e dê dois cliques em **Abrir-Loja.bat**. Ele abre `public/index.html` no navegador padrão. O HTML, as imagens, o cálculo de entrega e o checkout demonstrativo funcionam localmente. Também é possível abrir esse HTML diretamente.
 
-Para conferir uma compra, use o CEP de exemplo 01001-000. A entrega custa R$ 14,90 e leva 1 dia útil no estado de São Paulo. Nos demais estados e no DF são R$ 24,90 e 2 dias úteis. Os prazos contam a partir da confirmação do Pix. A referência de saída 03000-000 indica a região do Brás. A loja usa tarifas fixas por destino, sem consultar transportadoras ou emitir etiquetas. Com a estrela, o preço do frete cai para zero e o prazo continua visível.
-
-| Seleção | Produtos | Total com o CEP de exemplo |
-| --- | ---: | ---: |
-| Kit | R$ 149,00 | R$ 163,90 |
-| Kit e bolas | R$ 188,90 | R$ 203,80 |
-| Kit e estrela | R$ 178,90 | R$ 178,90 |
-| Kit, bolas e estrela | R$ 218,80 | R$ 218,80 |
+Para conferir uma compra, use o CEP de exemplo 01001-000. A entrega custa R$ 14,90 e leva 1 dia útil no estado de São Paulo. Nos demais estados e no DF são R$ 24,90 e 2 dias úteis. Os prazos contam a partir da confirmação do Pix. A referência de saída 03000-000 indica a região do Brás. A loja usa tarifas fixas por destino, sem consultar transportadoras ou emitir etiquetas. O kit de R$ 99,00 fica em R$ 113,90 com entrega em SP ou R$ 123,90 nos demais estados e no DF.
 
 ## Produção e prévia
 
-O site estático no Render usa a pasta `dist`, o comando `npm ci && npm test && npm run build` e a variável `LOJA_PUBLICA=sim`. A vitrine fica sem coleta de endereço e sem geração de Pix até a liberação. A Vercel Hobby fica restrita à prévia não comercial. A vitrine sem vendas exibe três exemplos identificados, sem notas. No modo de venda, a seção só aparece com comentários de clientes. A contagem termina no início de 25 de dezembro de 2026, em Brasília.
+O site estático no Render usa a pasta `dist`, o comando `npm ci && npm test && npm run build` e a variável `LOJA_PUBLICA=sim`. A vitrine fica sem coleta de endereço e sem geração de Pix até a liberação. A Vercel Hobby fica restrita à prévia não comercial. A vitrine sem vendas exibe seis exemplos identificados, sem notas. No modo de venda, a seção só aparece com comentários de clientes. A contagem termina no início de 25 de dezembro de 2026, em Brasília.
 
 A referência de verificação é independente do catálogo. O script `supabase/verificacao_pix.sql` cria uma tabela com uma única linha permitida, pré-autorizada pelo administrador por uma hora. O valor é fixo em 100 centavos, sem expedição. A loja continua com o mínimo de 14.900 centavos. A página de verificação usa a referência do link para consultar o Pix e exibe separadamente a confirmação do pagamento e o recebimento do webhook assinado. Não grave o link individual em arquivos de configuração ou no repositório.
 
@@ -49,15 +42,17 @@ O arquivo `loja.json` contém apenas informações públicas. Mantenha senhas, t
 
 ## Pix avulso com a TichuPay
 
-A configuração inicial é demonstrativa. O site publicado chama o serviço Node do Render e o Render acessa a TichuPay e o Supabase. Os dados de entrega ficam na tabela de pedidos. O gateway recebe o valor, uma descrição curta e o identificador do pedido. A loja oferece a estrela uma única vez no carrinho.
+A configuração inicial é demonstrativa. O site publicado chama o serviço Node do Render e o Render acessa a TichuPay e o Supabase. Os dados de entrega ficam na tabela de pedidos. O gateway recebe o valor, uma descrição curta e o identificador do pedido.
 
-Use `pagamento` igual a `tichupay` e `ofertaEstrela` igual a `carrinho`. O modo antigo por links, disponível com `pagamento` igual a `hospedado`, é independente do Pix. Deixe `origemCheckout` e as URLs de `checkouts` em branco para a TichuPay.
+Use `pagamento` igual a `tichupay`. O modo antigo por links, disponível com `pagamento` igual a `hospedado`, é independente do Pix. Deixe `origemCheckout` e a URL de `checkouts.kit` em branco para a TichuPay.
 
 ### Instalação da loja
 
 O servidor [kit-de-natal-pix](https://dashboard.render.com/web/srv-dcleb3gn74is73csmdh0) está no Render, ligado à branch `integracao/tichupay-pix`. O [projeto da loja](https://supabase.com/dashboard/project/iwtxoedgkgbhkqsdwawf) no Supabase já tem a tabela de pedidos. A configuração inicial usa a [verificação do serviço](https://kit-de-natal-pix.onrender.com/healthz) com o Pix bloqueado. A página da loja e a API precisam da validação final antes de iniciar as vendas.
 
 No serviço existente, use a seção Environment do Render para os segredos. A variável pública SUPABASE_URL já foi configurada. O endereço do webhook global da loja é `https://kit-de-natal-pix.onrender.com/webhooks/tichupay`. Aguarde o cadastro dos segredos e a publicação do servidor antes de ativar o envio de eventos. Quando a integração estiver aprovada e incorporada à main, altere também a branch monitorada no Render.
+
+Se a tabela já existe com o preço mínimo anterior, aplique [a atualização para R$ 99,00](supabase/atualizar_preco_kit_99.sql) antes de publicar a nova versão. Os pedidos anteriores mantêm os valores originais.
 
 ### Preparação em um ambiente novo
 
@@ -82,7 +77,7 @@ No serviço existente, use a seção Environment do Render para os segredos. A v
 - Conclua o cadastro da loja, políticas e faixas de entrega em `loja.json`. Defina acesso e retenção dos dados dos compradores. Se usar a Vercel para vendas, escolha um plano compatível com uso comercial.
 - Em `loja.json`, preencha `apiPix` com a origem HTTPS do serviço Render sem caminho ou barra final. Acrescente à política de conteúdo em `vercel.json` a diretiva `connect-src 'self' https://SEU-SERVICO.onrender.com`, substituindo o exemplo pela mesma origem. Separe as diretivas por ponto e vírgula. O build de venda verifica essa correspondência.
 - Rode `npm test`. Os testes usam provedores simulados. Confirme com a TichuPay o procedimento de homologação antes de usar uma conta real. O cliente de API implementa o endereço oficial publicado pela TichuPay. Caso a homologação tenha outro endereço, ajuste o cliente em uma versão de teste isolada.
-- Confira as quatro combinações, o frete com e sem estrela, o prazo e a tarifação em outro CEP. Valide também o webhook, o valor bruto e o identificador na consulta da TichuPay e a linha correspondente no banco. Nenhuma das simulações locais faz transações financeiras.
+- Confira o total do kit, o frete e o prazo para um CEP de SP e outro de fora do estado. Valide também o webhook, o valor bruto e o identificador na consulta da TichuPay e a linha correspondente no banco. Nenhuma das simulações locais faz transações financeiras.
 - Depois da validação e da autorização para começar a cobrar, publique a mesma versão em ambos os serviços, com `PIX_ATIVO=sim` no Render e `CHECKOUT_VALIDADO=sim` no site estático do Render. Verifique o deploy. O arquivo `Abrir-Loja.bat` continua demonstrativo.
 - Para interromper novas cobranças, coloque `PIX_ATIVO=nao` no Render, remova `CHECKOUT_VALIDADO` da Vercel e publique novamente. Mantenha a API e o webhook configurados para conciliar pagamentos pendentes.
 

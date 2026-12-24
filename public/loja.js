@@ -7,9 +7,7 @@ const porId = id => document.getElementById(id);
 const dialogo = porId("pedido");
 const titulo = porId("titulo-pedido");
 const campoCep = porId("cep");
-const estrela = porId("estrela");
 
-let bolas = false;
 let cotacao = null;
 let checkout = null;
 
@@ -60,7 +58,7 @@ function configurarAvaliacoes() {
   const comentarios = ilustrativo ? loja.exemplos : loja.avaliacoes;
   if (!comentarios.length || (loja.amostras && !demonstracao)) return;
   porId("aviso-avaliacoes").hidden = !(ilustrativo || loja.amostras);
-  if (ilustrativo) {
+  if (ilustrativo || loja.amostras) {
     porId("avaliacoes").textContent = "Comentários de exemplo";
     porId("aviso-avaliacoes").textContent = "Nomes, fotos e comentários fictícios para demonstrar esta seção.";
   }
@@ -73,6 +71,11 @@ function configurarAvaliacoes() {
       foto.loading = "lazy";
       foto.src = avaliacao.foto;
       cabecalho.append(foto);
+    } else if (ilustrativo || loja.amostras) {
+      const iniciais = avaliacao.nome.split(/\s+/).slice(0, 2).map(parte => parte[0]).join("");
+      const avatar = elemento("span", iniciais, "review-initials");
+      avatar.setAttribute("aria-hidden", "true");
+      cabecalho.append(avatar);
     }
     const pessoa = elemento("div", "");
     pessoa.append(elemento("strong", avaliacao.nome));
@@ -100,13 +103,8 @@ function abrirEtapa(id, nome) {
   titulo.focus({ preventScroll: true });
 }
 
-function escolhas() {
-  return { bolas, estrela: estrela.checked };
-}
-
 function atualizarCarrinho() {
-  const resumo = pedidos.resumir(escolhas(), cotacao);
-  porId("linha-bolas").hidden = !bolas;
+  const resumo = pedidos.resumir(cotacao);
   porId("frete-linha").toggleAttribute("data-free", resumo.frete === 0);
   let textoFrete = "A calcular pelo CEP";
   if (resumo.frete !== null) {
@@ -142,7 +140,6 @@ function calcularFrete() {
 
 function exibirCarrinho(apenasConsulta = false) {
   porId("itens-carrinho").hidden = apenasConsulta;
-  porId("oferta-estrela").hidden = loja.ofertaEstrela === "bravopay";
   porId("valor-pedido").hidden = apenasConsulta;
   porId("acoes-carrinho").hidden = apenasConsulta;
   porId("voltar-loja").hidden = !apenasConsulta;
@@ -154,10 +151,8 @@ function exibirCarrinho(apenasConsulta = false) {
 
 function iniciarCompra() {
   if (pixCheckout.retomar()) return;
-  bolas = false;
-  estrela.checked = false;
   checkout = null;
-  abrirEtapa("oferta-bolas", "Complete seu kit");
+  exibirCarrinho();
 }
 
 function incluirLinha(nome, valor) {
@@ -174,7 +169,7 @@ function continuar() {
     return;
   }
   try {
-    checkout = pedidos.prepararCheckout(escolhas(), cotacao, loja);
+    checkout = pedidos.prepararCheckout(cotacao, loja);
   } catch (erro) {
     mensagemCep(erro.message);
     return;
@@ -214,7 +209,7 @@ if (loja.vitrine) {
   porId("aviso-previa").textContent = "Compras temporariamente indisponíveis";
   porId("continuar").textContent = "Vendas ainda não abertas";
   porId("continuar").disabled = true;
-  document.querySelectorAll("[data-buy]").forEach(botao => { botao.textContent = "Montar kit por R$ 149"; });
+  document.querySelectorAll("[data-buy]").forEach(botao => { botao.textContent = "Montar kit por R$ 99,00"; });
 }
 porId("aviso-previa").hidden = !demonstracao;
 porId("dica-cep").hidden = !loja.freteExemplo;
@@ -227,22 +222,9 @@ document.querySelectorAll("[data-buy]").forEach(botao => {
 document.querySelectorAll("[data-close]").forEach(botao => {
   botao.addEventListener("click", () => dialogo.close());
 });
-porId("consultar-frete").addEventListener("click", () => {
-  estrela.checked = false;
-  exibirCarrinho(true);
-});
+porId("consultar-frete").addEventListener("click", () => exibirCarrinho(true));
 porId("voltar-loja").addEventListener("click", () => dialogo.close());
-porId("com-bolas").addEventListener("click", () => {
-  bolas = true;
-  exibirCarrinho();
-});
-porId("sem-bolas").addEventListener("click", () => {
-  bolas = false;
-  exibirCarrinho();
-});
-porId("rever-bolas").addEventListener("click", () => abrirEtapa("oferta-bolas", "Complete seu kit"));
 porId("rever-carrinho").addEventListener("click", () => exibirCarrinho());
-estrela.addEventListener("change", atualizarCarrinho);
 
 porId("form-frete").addEventListener("submit", evento => {
   evento.preventDefault();

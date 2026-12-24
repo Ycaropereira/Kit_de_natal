@@ -7,7 +7,7 @@
     "whatsapp": ""
   },
   "politicas": {
-    "entrega": "Consulte o frete pelo CEP antes do pagamento. Os pedidos saem de São Paulo (SP). O prazo total, contado a partir da confirmação do Pix, é de 1 dia útil no estado de São Paulo, com frete de R$ 14,90, e de 2 dias úteis nos demais estados e no Distrito Federal, com frete de R$ 24,90. Fins de semana e feriados não entram na contagem.\n\nCom a estrela dourada, o frete de todo o pedido é grátis e o prazo é o mesmo. Se você remover a estrela antes de pagar, a tarifa do seu CEP volta ao resumo.\n\nConfira o endereço antes de gerar o Pix. Para acompanhar a entrega ou informar um atraso, envie o número do pedido ao atendimento por e-mail ou WhatsApp.",
+    "entrega": "Consulte o frete pelo CEP antes do pagamento. Os pedidos saem de São Paulo (SP). O prazo total, contado a partir da confirmação do Pix, é de 1 dia útil no estado de São Paulo, com frete de R$ 14,90, e de 2 dias úteis nos demais estados e no Distrito Federal, com frete de R$ 24,90. Fins de semana e feriados não entram na contagem.\n\nConfira o endereço antes de gerar o Pix. Para acompanhar a entrega ou informar um atraso, envie o número do pedido ao atendimento por e-mail ou WhatsApp.",
     "trocas": "Você pode desistir da compra em até 7 dias corridos a partir do recebimento do kit. Solicite a devolução por e-mail ou WhatsApp, informe o número do pedido e aguarde as instruções de envio sem custo. O reembolso integral inclui o frete pago.\n\nPara comunicar defeito, avaria ou item incorreto, informe o número do pedido e descreva o que aconteceu. Se possível, envie fotos para facilitar a análise. Seus direitos de garantia legal continuam valendo.",
     "privacidade": "A loja usa seu nome, telefone, e-mail, endereço, itens e valores para atender ao pedido, processar o pagamento, entregar os produtos e prestar suporte. A identificação do responsável e os canais de contato estão no rodapé.\n\nUsamos o Render para processar as solicitações e o Supabase para armazenar os pedidos. A TichuPay recebe o valor, uma referência e a descrição para gerar e confirmar o Pix. Compartilhamos os dados de entrega necessários com o responsável pelo transporte.\n\nO navegador guarda uma referência temporária na aba para recuperar o Pix pendente. Os registros do pedido são mantidos para atendimento, obrigações legais e exercício de direitos. Para solicitar acesso, correção ou exclusão de dados nos casos aplicáveis, fale com a loja pelo e-mail indicado no rodapé."
   },
@@ -30,23 +30,10 @@
   "avaliacoes": [],
   "pagamento": "tichupay",
   "apiPix": "https://kit-de-natal-pix.onrender.com",
-  "ofertaEstrela": "carrinho",
   "origemCheckout": "",
   "checkouts": {
     "kit": {
-      "centavos": 14900,
-      "url": ""
-    },
-    "kitBolas": {
-      "centavos": 18890,
-      "url": ""
-    },
-    "kitEstrela": {
-      "centavos": 17890,
-      "url": ""
-    },
-    "kitBolasEstrela": {
-      "centavos": 21880,
+      "centavos": 9900,
       "url": ""
     }
   },

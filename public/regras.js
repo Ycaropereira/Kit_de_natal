@@ -1,6 +1,6 @@
 // O mesmo cálculo roda na prévia do navegador, no build e nos testes.
 const pedidos = (() => {
-  const precos = Object.freeze({ kit: 14900, bolas: 3990, estrela: 2990 });
+  const precos = Object.freeze({ kit: 9900 });
 
   function limparCep(texto) {
     const valor = String(texto).trim();
@@ -30,36 +30,22 @@ const pedidos = (() => {
     return { cep, centavos, minimo, maximo };
   }
 
-  function identificarOferta(bolas, estrela) {
-    if (bolas && estrela) return "kitBolasEstrela";
-    if (bolas) return "kitBolas";
-    if (estrela) return "kitEstrela";
-    return "kit";
-  }
-
-  function resumir({ bolas, estrela }, entrega) {
-    const itens = [{ nome: "Kit de Natal completo", valor: precos.kit }];
-    if (bolas) itens.push({ nome: "Bolas vermelhas e douradas", valor: precos.bolas });
-    if (estrela) itens.push({ nome: "Estrela dourada", valor: precos.estrela });
-
-    const subtotal = itens.reduce((soma, item) => soma + item.valor, 0);
-    // A cotação original permanece disponível caso o cliente tire a estrela.
-    const frete = estrela ? 0 : entrega?.centavos ?? null;
+  function resumir(entrega) {
+    const subtotal = precos.kit;
+    const itens = [{ nome: "Kit de Natal completo", valor: subtotal }];
+    const frete = entrega?.centavos ?? null;
     const total = frete === null ? null : subtotal + frete;
-    return { itens, subtotal, frete, total, oferta: identificarOferta(bolas, estrela) };
+    return { itens, subtotal, frete, total, oferta: "kit" };
   }
 
-  function prepararCheckout(escolhas, cotacao, configuracao) {
+  function prepararCheckout(cotacao, configuracao) {
     if (!cotacao) throw new Error("Consulte o CEP antes de continuar.");
     const entrega = consultarEntrega(cotacao.cep, configuracao.entregas);
     if (cotacao.centavos !== entrega.centavos || cotacao.minimo !== entrega.minimo ||
         cotacao.maximo !== entrega.maximo) {
       throw new Error("A cotação mudou. Calcule o frete novamente.");
     }
-    if (configuracao.ofertaEstrela === "bravopay" && escolhas.estrela) {
-      throw new Error("A estrela estará disponível no checkout.");
-    }
-    const resumo = resumir(escolhas, entrega);
+    const resumo = resumir(entrega);
     if (configuracao.modo === "demonstracao" ||
         (configuracao.modo === "venda" && configuracao.pagamento === "tichupay")) {
       return { ...resumo, entrega, destino: null };

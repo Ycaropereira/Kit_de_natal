@@ -4,7 +4,7 @@ create table public.pedidos_natal (
   id text primary key check (id ~ '^natal-[0-9a-f]{32}$'),
   criado_em timestamptz not null default now(),
   dados jsonb not null check (jsonb_typeof(dados) = 'object'),
-  total_centavos integer not null check (total_centavos >= 14900),
+  total_centavos integer not null check (total_centavos >= 9900),
   pix_id text unique,
   status text not null default 'pending' check (status in ('pending','paid','expired','cancelled')),
   pago_em timestamptz,

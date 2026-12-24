@@ -4,7 +4,7 @@ globalThis.configuracaoLoja = {
   freteExemplo: true,
   empresa: {},
   politicas: {
-    entrega: "Na simulação, digite um CEP para consultar uma faixa de preço e um prazo de exemplo. Adicionar a estrela dourada zera o frete do pedido inteiro.\n\nA disponibilidade, os prazos e os valores da transportadora ainda serão confirmados pela loja.",
+    entrega: "Na simulação, digite um CEP para consultar uma faixa de preço e um prazo de exemplo.\n\nA disponibilidade, os prazos e os valores da transportadora ainda serão confirmados pela loja.",
     trocas: "Em compras pela internet, o consumidor pode desistir da compra em até sete dias corridos após receber o produto. A devolução por arrependimento inclui o reembolso integral, com frete, sem cobrança de retorno.\n\nOs canais de atendimento e as demais condições de troca estão pendentes nesta prévia.",
     privacidade: "Nesta demonstração, o navegador usa o CEP para simular a entrega. O cálculo acontece localmente e a página não solicita dados de pagamento.\n\nA política completa da loja e o contato para solicitações sobre dados pessoais serão informados antes das vendas."
   },
@@ -32,6 +32,18 @@ globalThis.configuracaoLoja = {
       foto: "imagens/juliana.jpg",
       nota: 5,
       texto: "Gostei de ter a árvore, a guirlanda e as luzes no mesmo kit."
+    },
+    {
+      nome: "Patrícia L.",
+      texto: "Na hora que tirei da caixa achei a árvore meio vazia. Fui abrindo os galhinhos um por um e aí sim ficou bonita."
+    },
+    {
+      nome: "Bruno S.",
+      texto: "Aqui em casa a guirlanda foi pra janela mesmo. Na porta do apê só o vizinho ia ver kkk"
+    },
+    {
+      nome: "Renata C.",
+      texto: "Minha filha quis colocar o pisca-pisca sozinha. Ficou quase tudo de um lado só e ela não deixou mais ninguém mexer 😂"
     }
   ]
 };

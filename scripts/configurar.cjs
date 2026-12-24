@@ -68,26 +68,16 @@ function validarFretes(faixas) {
 }
 
 function validarCheckouts(dados) {
-  exigir(["bravopay", "carrinho"].includes(dados.ofertaEstrela), "Escolha onde exibir a estrela.");
   exigir(dados.origemCheckout && new URL(dados.origemCheckout).origin === dados.origemCheckout,
     "Informe a origem HTTPS do seu checkout oficial, sem barra no final.");
-  const destinos = new Set();
   const entrega = consultarEntrega(dados.entregas[0].inicio, dados.entregas);
-  const opcoes = dados.ofertaEstrela === "bravopay" ? [false] : [false, true];
-  for (const bolas of [false, true]) {
-    for (const estrela of opcoes) {
-      const { destino } = prepararCheckout({ bolas, estrela }, entrega, dados);
-      exigir(!destinos.has(destino), "Cada combinação deve abrir a oferta correspondente no checkout.");
-      destinos.add(destino);
-    }
-  }
+  prepararCheckout(entrega, dados);
 }
 
 function validarLojaPix(dados) {
   validarDados(dados);
   validarFretes(dados.entregas);
-  exigir(dados.pagamento === "tichupay" && dados.ofertaEstrela === "carrinho",
-    "Configure o Pix da TichuPay com a estrela no carrinho.");
+  exigir(dados.pagamento === "tichupay", "Configure o Pix da TichuPay.");
   exigir(/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(dados.apiPix),
     "Informe a origem HTTPS do backend em apiPix, sem caminho nem barra final.");
 }

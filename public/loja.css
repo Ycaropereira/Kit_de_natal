@@ -60,7 +60,7 @@ h1, h2 {
   background: linear-gradient(105deg, #7a1323, #9f2132 52%, #7b1424);
   box-shadow: inset 0 -1px #e1b765;
 }
-.faixa, .mensagens, .chamada, #ate-natal, #ate-natal time {
+.faixa, .chamada, #ate-natal, #ate-natal time {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -71,42 +71,17 @@ h1, h2 {
   margin: auto;
   padding: 5px 12px;
 }
-.mensagens { min-width: 0; }
-#campanha button {
-  width: 38px;
-  min-height: 40px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  color: white;
-  background: none;
-}
-#campanha button:hover { background: #ffffff21; }
-#campanha button:focus-visible { outline: 2px solid #ffdb98; outline-offset: -2px; }
-#campanha svg {
-  width: 18px;
-  height: 18px;
+#campanha .chamada svg {
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-#campanha .chamada svg {
   height: 22px;
   width: 22px;
   color: #ffdb98;
   stroke-width: 1.65;
   flex: none;
 }
-.pausa { stroke-width: 3.4; }
-.tocar { display: none; fill: currentColor; }
-[data-pausado="true"] .tocar { display: block; }
-[data-pausado="true"] .pausa { display: none; }
-.janela { width: 360px; max-width: 100%; min-width: 0; }
 .chamada {
   gap: 12px;
   font-size: .96rem;
@@ -149,14 +124,11 @@ h1, h2 {
 @media (max-width: 850px) {
   .faixa { gap: 10px; padding-inline: 8px; }
   #ate-natal { padding-left: 15px; gap: 8px; }
-  .janela { width: 315px; }
   .chamada { font-size: .89rem; gap: 8px; }
 }
 @media (max-width: 720px) {
   .faixa { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 8px 8px; }
-  .mensagens { min-height: 46px; width: min(100%, 450px); margin: auto; }
-  .janela { flex: 1; width: auto; }
-  #campanha button { width: 34px; }
+  .chamada { min-height: 46px; }
   #campanha .chamada svg { height: 18px; width: 18px; }
   #ate-natal { border: 0; padding: 0; font-size: .84rem; gap: 12px; }
   #ate-natal time span { padding: 2px 5px; }
@@ -415,12 +387,20 @@ h2 {
   gap: 11px;
 }
 
-.review-head img {
+.review-head img, .review-initials {
   width: 43px;
   height: 43px;
   border-radius: 50%;
   object-fit: cover;
   background: #e8d8c3;
+}
+
+.review-initials {
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: .9rem;
+  color: var(--green);
 }
 
 .sample {
@@ -527,25 +507,6 @@ dialog::backdrop {
 
 .line > span:last-child, .line > strong:last-child {
   white-space: nowrap;
-}
-
-.order-product {
-  margin: 4px 0 13px;
-}
-
-.offer {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  background: #f8efe2;
-  border: 1px solid #e3d2bb;
-  padding: 14px;
-  border-radius: 10px;
-}
-
-.offer-copy {
-  flex: 1;
-  min-width: 0;
 }
 
 .total {
@@ -814,48 +775,9 @@ dialog {
   outline: none;
 }
 
-.offer-copy small {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: .9rem;
-}
-
-.valor, output {
+output {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-}
-
-#oferta-bolas .offer {
-  margin: 16px 0 10px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-#oferta-bolas .offer-copy {
-  flex-basis: 160px;
-}
-
-.estrela {
-  margin-top: 8px;
-  gap: 12px;
-  cursor: pointer;
-  line-height: 1.4;
-}
-
-.estrela input {
-  margin: 2px 0 0;
-  width: 21px;
-  height: 21px;
-  accent-color: var(--green);
-  flex-shrink: 0;
-  cursor: pointer;
-}
-
-.estrela:has(:checked) {
-  background: #edf3e9;
-  color: var(--green);
-  border-color: #658475;
 }
 
 #form-frete > label {

@@ -70,7 +70,9 @@ const pixCheckout = (() => {
       form.elements.uf.focus();
       return;
     }
-    const novo = { ...escolhas(), cliente, endereco, cep, minimo, maximo, total: checkout.total, frete: checkout.frete };
+    // Mantém o formato esperado pelas versões anteriores da API.
+    const novo = { bolas: false, estrela: false, cliente, endereco, cep, minimo, maximo,
+      total: checkout.total, frete: checkout.frete };
     if (JSON.stringify(pedido) !== JSON.stringify(novo)) sessao(null);
     pedido = novo;
     porId("destinatario").textContent = cliente.nome;

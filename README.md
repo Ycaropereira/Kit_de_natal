@@ -7,7 +7,7 @@ Site para venda de kit de natal
 
 Clone o repositório ou baixe o ZIP em **Code → Download ZIP** e extraia todos os arquivos. Abra a pasta do projeto e dê dois cliques em **Abrir-Loja.bat**. Ele abre `public/index.html` no navegador padrão. O HTML, as imagens, o cálculo de entrega e o checkout demonstrativo funcionam localmente. Também é possível abrir esse HTML diretamente.
 
-Para conferir uma compra, use o CEP de exemplo 01001-000. A entrega custa R$ 14,90 e leva 1 dia útil no estado de São Paulo. Nos demais estados e no DF são R$ 24,90 e 2 dias úteis. Os prazos contam a partir da confirmação do Pix. A referência de saída 03000-000 indica a região do Brás. A loja usa tarifas fixas por destino, sem consultar transportadoras ou emitir etiquetas. O kit de R$ 99,00 fica em R$ 113,90 com entrega em SP ou R$ 123,90 nos demais estados e no DF.
+O kit custa R$ 99,00 com frete grátis para todo o Brasil. O CEP define apenas o prazo de entrega, contado a partir da confirmação do Pix. A entrega leva 1 dia útil no estado de São Paulo e 2 dias úteis nos demais estados e no DF. Use o CEP 01001-000 para testar. A referência de saída 03000-000 indica a região do Brás. A loja não consulta transportadoras nem emite etiquetas.
 
 ## Produção e prévia
 
@@ -34,8 +34,8 @@ O arquivo `loja.json` contém apenas informações públicas. Mantenha senhas, t
 ```json
 {
   "entregas": [
-    { "inicio": "01000000", "fim": "19999999", "centavos": 1490, "minimo": 1, "maximo": 1 },
-    { "inicio": "20000000", "fim": "99999999", "centavos": 2490, "minimo": 2, "maximo": 2 }
+    { "inicio": "01000000", "fim": "19999999", "centavos": 0, "minimo": 1, "maximo": 1 },
+    { "inicio": "20000000", "fim": "99999999", "centavos": 0, "minimo": 2, "maximo": 2 }
   ]
 }
 ```

@@ -27,29 +27,29 @@ function dadosTeste() {
   return dados;
 }
 
-test("O carrinho contém somente o kit e aguarda o CEP para calcular o total", () => {
+test("O carrinho mostra o kit com frete grátis mesmo antes de informar o CEP", () => {
   const resumo = pedidos.resumir(null);
   assert.deepEqual(resumo.itens, [{ nome: "Kit de Natal completo", valor: 9900 }]);
   assert.equal(resumo.subtotal, 9900);
-  assert.equal(resumo.frete, null);
-  assert.equal(resumo.total, null);
+  assert.equal(resumo.frete, 0);
+  assert.equal(resumo.total, 9900);
 });
 
 test("Checkout hospedado exige apenas o destino do kit", () => {
   const teste = configurar(dadosTeste(), previa, ativacao);
   const saida = pedidos.prepararCheckout(cotacao, teste);
   assert.equal(saida.destino, teste.origemCheckout + "/kit");
-  assert.equal(saida.total, 11390);
+  assert.equal(saida.total, 9900);
   assert.equal(saida.oferta, "kit");
 });
 
 for (const faixa of previa.entregas) {
   for (const cep of [faixa.inicio, faixa.fim]) {
-    test("Kit com tarifa e prazo do CEP " + cep, () => {
+    test("Kit com frete grátis e prazo do CEP " + cep, () => {
       const entrega = pedidos.consultarEntrega(cep, previa.entregas);
       const resumo = pedidos.resumir(entrega);
-      assert.equal(resumo.frete, faixa.centavos);
-      assert.equal(resumo.total, 9900 + faixa.centavos);
+      assert.equal(resumo.frete, 0);
+      assert.equal(resumo.total, 9900);
       assert.equal(entrega.minimo, faixa.minimo);
       assert.equal(entrega.maximo, faixa.maximo);
       const simulado = pedidos.prepararCheckout(entrega, previa);
@@ -62,7 +62,7 @@ test("CEP incompleto, desatendido ou cotação antiga impedem o checkout", () =>
   assert.throws(() => pedidos.consultarEntrega("123", previa.entregas), /oito números/);
   assert.throws(() => pedidos.consultarEntrega("00000-000", previa.entregas), /indisponível/);
   assert.throws(() => pedidos.prepararCheckout(null, previa), /CEP/);
-  const falsa = { ...cotacao, centavos: 0 };
+  const falsa = { ...cotacao, centavos: 1490 };
   assert.throws(() => pedidos.prepararCheckout(falsa, previa), /cotação mudou/);
 });
 

@@ -33,8 +33,8 @@ const pedidos = (() => {
   function resumir(entrega) {
     const subtotal = precos.kit;
     const itens = [{ nome: "Kit de Natal completo", valor: subtotal }];
-    const frete = entrega?.centavos ?? null;
-    const total = frete === null ? null : subtotal + frete;
+    const frete = entrega?.centavos ?? 0;
+    const total = subtotal + frete;
     return { itens, subtotal, frete, total, oferta: "kit" };
   }
 
@@ -43,7 +43,7 @@ const pedidos = (() => {
     const entrega = consultarEntrega(cotacao.cep, configuracao.entregas);
     if (cotacao.centavos !== entrega.centavos || cotacao.minimo !== entrega.minimo ||
         cotacao.maximo !== entrega.maximo) {
-      throw new Error("A cotação mudou. Calcule o frete novamente.");
+      throw new Error("A cotação mudou. Consulte o CEP novamente.");
     }
     const resumo = resumir(entrega);
     if (configuracao.modo === "demonstracao" ||

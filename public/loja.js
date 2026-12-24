@@ -106,18 +106,13 @@ function abrirEtapa(id, nome) {
 function atualizarCarrinho() {
   const resumo = pedidos.resumir(cotacao);
   porId("frete-linha").toggleAttribute("data-free", resumo.frete === 0);
-  let textoFrete = "A calcular pelo CEP";
-  if (resumo.frete !== null) {
-    textoFrete = resumo.frete === 0 ? "Grátis" : moeda(resumo.frete);
-  }
-  porId("frete").textContent = textoFrete;
+  porId("frete").textContent = resumo.frete === 0 ? "Grátis" : moeda(resumo.frete);
   porId("prazo").hidden = !cotacao;
   porId("prazo").textContent = cotacao ? "Entrega em " + prazo(cotacao) + " após a aprovação do pagamento." : "";
-  porId("rotulo-valor").textContent = resumo.total === null ? "Subtotal dos produtos" : "Total";
-  porId("subtotal").value = moeda(resumo.total ?? resumo.subtotal);
+  porId("subtotal").value = moeda(resumo.total);
   porId("consultar-frete").textContent = cotacao
-    ? "Frete e prazo para " + pedidos.formatarCep(cotacao.cep)
-    : "Consultar frete e prazo";
+    ? "Prazo de entrega para " + pedidos.formatarCep(cotacao.cep)
+    : "Consultar prazo de entrega";
 }
 
 function mensagemCep(texto = "") {
@@ -145,7 +140,7 @@ function exibirCarrinho(apenasConsulta = false) {
   porId("voltar-loja").hidden = !apenasConsulta;
   mensagemCep();
   atualizarCarrinho();
-  abrirEtapa("carrinho", apenasConsulta ? "Frete e prazo" : "Seu carrinho");
+  abrirEtapa("carrinho", apenasConsulta ? "Prazo de entrega" : "Seu carrinho");
   if (apenasConsulta) campoCep.focus();
 }
 

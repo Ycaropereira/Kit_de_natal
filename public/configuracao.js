@@ -4,14 +4,14 @@ globalThis.configuracaoLoja = {
   freteExemplo: true,
   empresa: {},
   politicas: {
-    entrega: "Na simulação, digite um CEP para consultar uma faixa de preço e um prazo de exemplo.\n\nA disponibilidade, os prazos e os valores da transportadora ainda serão confirmados pela loja.",
+    entrega: "Frete grátis para todo o Brasil. Digite o CEP para consultar o prazo de entrega na simulação.\n\nA disponibilidade, os prazos e os valores da transportadora ainda serão confirmados pela loja.",
     trocas: "Em compras pela internet, o consumidor pode desistir da compra em até sete dias corridos após receber o produto. A devolução por arrependimento inclui o reembolso integral, com frete, sem cobrança de retorno.\n\nOs canais de atendimento e as demais condições de troca estão pendentes nesta prévia.",
     privacidade: "Nesta demonstração, o navegador usa o CEP para simular a entrega. O cálculo acontece localmente e a página não solicita dados de pagamento.\n\nA política completa da loja e o contato para solicitações sobre dados pessoais serão informados antes das vendas."
   },
   // Prévia local. O build e o servidor leem as mesmas tarifas em loja.json.
   entregas: [
-    { inicio: "01000000", fim: "19999999", centavos: 1490, minimo: 1, maximo: 1 },
-    { inicio: "20000000", fim: "99999999", centavos: 2490, minimo: 2, maximo: 2 }
+    { inicio: "01000000", fim: "19999999", centavos: 0, minimo: 1, maximo: 1 },
+    { inicio: "20000000", fim: "99999999", centavos: 0, minimo: 2, maximo: 2 }
   ],
   amostras: true,
   avaliacoes: [

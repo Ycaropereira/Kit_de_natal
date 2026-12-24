@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="description" content="Kit de Natal por R$ 99,00 com árvore de 1,50 m, guirlanda e pisca-pisca. Consulte o frete e o prazo pelo CEP.">
+  <meta name="description" content="Kit de Natal por R$ 99,00 com árvore de 1,50 m, guirlanda e pisca-pisca. Frete grátis para todo o Brasil.">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:title" content="Kit de Natal completo por R$ 99,00">
   <meta property="og:description" content="Árvore de 1,50 m, guirlanda e pisca-pisca para decorar a casa.">
@@ -24,7 +24,7 @@
     <div class="faixa">
       <span class="chamada">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9C1 9 5 0 9 4c2 2 3 5 3 5zm0 0c11 0 7-9 3-5-2 2-3 5-3 5z"/></svg>
-        <span>Kit de Natal <strong>por R$ 99,00</strong></span>
+        <span>Kit por R$ 99,00 · <strong>Frete grátis</strong> para todo o Brasil</span>
       </span>
       <div id="ate-natal" hidden role="timer" aria-live="off" aria-label="Tempo até o Natal, horário de Brasília">
         <span>Até o Natal</span>
@@ -55,10 +55,10 @@
         <p class="price">R$ 99,00</p>
         <p class="situacao-loja" id="aviso-previa" hidden>Checkout demonstrativo · Sem cobrança</p>
         <button class="primary" type="button" data-buy>Comprar kit por R$ 99,00</button>
-        <button id="consultar-frete" class="link-frete" type="button">Consultar frete e prazo</button>
+        <button id="consultar-frete" class="link-frete" type="button">Consultar prazo de entrega</button>
       </div>
     </section>
-    <noscript><p class="shell">Ative o JavaScript no navegador para calcular o frete e abrir o carrinho.</p></noscript>
+    <noscript><p class="shell">Ative o JavaScript no navegador para consultar o prazo e abrir o carrinho.</p></noscript>
 
     <section class="section shell" aria-labelledby="itens">
       <h2 id="itens">O que vem no kit</h2>
@@ -87,8 +87,8 @@
     <section class="section faq shell" id="duvidas" aria-labelledby="titulo-duvidas">
       <h2 id="titulo-duvidas">Dúvidas frequentes</h2>
       <details>
-        <summary>Como consulto o frete e o prazo?</summary>
-        <p>Informe seu CEP em “Consultar frete e prazo” ou no carrinho.</p>
+        <summary>O frete é grátis para todo o Brasil?</summary>
+        <p>Sim. O total do kit com entrega é R$ 99,00 em todo o Brasil. Informe seu CEP no carrinho para consultar o prazo.</p>
       </details>
       <details>
         <summary>Como funciona o pagamento por Pix?</summary>
@@ -144,20 +144,20 @@
         <label for="cep">CEP de entrega</label>
         <div class="cep-row">
           <input id="cep" name="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" aria-describedby="dica-cep erro-cep" required>
-          <button id="calcular" class="secondary" type="submit">Calcular</button>
+          <button id="calcular" class="secondary" type="submit">Ver prazo</button>
         </div>
         <p id="dica-cep" class="dica">
-          Frete e prazo de exemplo. <button type="button" id="cep-exemplo">Usar CEP 01001-000</button>
+          Prazo de exemplo. <button type="button" id="cep-exemplo">Usar CEP 01001-000</button>
         </p>
         <p id="erro-cep" class="erro" role="alert" hidden></p>
       </form>
       <div class="resumo" aria-live="polite" aria-atomic="true">
         <div class="line shipping" id="frete-linha">
-          <span>Frete</span><strong id="frete">A calcular pelo CEP</strong>
+          <span>Frete</span><strong id="frete">Grátis</strong>
         </div>
         <p class="prazo" id="prazo" hidden></p>
         <div class="line total" id="valor-pedido">
-          <span id="rotulo-valor">Subtotal dos produtos</span>
+          <span>Total</span>
           <output id="subtotal">R$ 99,00</output>
         </div>
       </div>
